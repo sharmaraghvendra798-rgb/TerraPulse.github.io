@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Soil &amp; NPK Lab — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/misty-paddy.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Smart Soil Lab</span></div>
+                    <span class="tag-pill">🧪 Soil Health Intelligence</span>
+                    <h1>Smart Soil &amp; NPK Analyzer</h1>
+                    <p>Enter soil laboratory or IoT sensor readings to compute a Soil Health Score, corrective amendments, and top-suited crops.</p>
+                </div>
+                <a href="crop-doctor.html" class="btn-yellow">🤖 Auto-Recommend Crops</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-layout">
+                    <div class="tool-card">
+                        <h2>Enter Soil Readings</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Values in mg/kg (ppm) or standard soil health card readings.</p>
+
+                        <div class="chip-row">
+                            <button type="button" class="chip-btn" onclick="fillSoilPreset(6.7, 145, 32, 165, 'Loamy')">Load Balanced Loam</button>
+                            <button type="button" class="chip-btn" onclick="fillSoilPreset(5.1, 75, 14, 95, 'Sandy')">Load Acidic/Low-N</button>
+                            <button type="button" class="chip-btn" onclick="fillSoilPreset(8.3, 110, 26, 210, 'Black')">Load Alkaline Clay</button>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="ph">Soil pH (0 – 14)</label>
+                                <input type="number" id="ph" placeholder="e.g. 6.5" min="0" max="14" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="soil-type">Soil Texture</label>
+                                <select id="soil-type">
+                                    <option value="Loamy">Loamy (Balanced)</option>
+                                    <option value="Clay">Clay / Heavy</option>
+                                    <option value="Sandy">Sandy / Light</option>
+                                    <option value="Black">Black Cotton Soil</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nitrogen">Nitrogen (N) — mg/kg</label>
+                            <input type="number" id="nitrogen" placeholder="Ideal: 120 – 220 mg/kg" min="0">
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="phosphorus">Phosphorus (P) — mg/kg</label>
+                                <input type="number" id="phosphorus" placeholder="Ideal: 20 – 45 mg/kg" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="potassium">Potassium (K) — mg/kg</label>
+                                <input type="number" id="potassium" placeholder="Ideal: 120 – 240 mg/kg" min="0">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width:100%; margin-top:22px;" onclick="analyzeSoil()">
+                            🧪 Run Soil Diagnostics
+                        </button>
+                    </div>
+
+                    <div class="result-panel">
+                        <h3>📋 Soil Diagnostic Report</h3>
+                        <p style="font-size:13.5px; color:var(--text-muted);" id="soil-placeholder">
+                            Submit your readings on the left to view your 0–100 Soil Health Score, NPK balance bars, and fertilizer corrections.
+                        </p>
+                        <div id="soil-result" class="result-box" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.fillSoilPreset = function(ph, n, p, k, type) {
+            document.getElementById("ph").value = ph;
+            document.getElementById("nitrogen").value = n;
+            document.getElementById("phosphorus").value = p;
+            document.getElementById("potassium").value = k;
+            document.getElementById("soil-type").value = type;
+            analyzeSoil();
+        };
+
+        function classifyLevel(val, lowMax, optMax) {
+            if (val < lowMax) return { label: "Low", cls: "red", pct: Math.max(18, Math.round((val / optMax) * 100)) };
+            if (val <= optMax) return { label: "Optimal", cls: "", pct: Math.min(92, Math.max(60, Math.round((val / optMax) * 90))) };
+            return { label: "High", cls: "yellow", pct: 100 };
+        }
+
+        window.analyzeSoil = function() {
+            const phStr = document.getElementById("ph").value;
+            const nStr = document.getElementById("nitrogen").value;
+            const pStr = document.getElementById("phosphorus").value;
+            const kStr = document.getElementById("potassium").value;
+            const soilType = document.getElementById("soil-type").value;
+
+            const ph = Number(phStr), n = Number(nStr), p = Number(pStr), k = Number(kStr);
+
+            if ([phStr, nStr, pStr, kStr].some(v => v === "") || [ph, n, p, k].some(v => !Number.isFinite(v) || v < 0) || ph > 14) {
+                alert("Please fill all fields with valid readings (Soil pH must be between 0 and 14).");
+                return;
+            }
+
+            // Save to shared farm state for Crop Doctor
+            saveTerraState({ soil: { ph, n, p, k, soilType } });
+
+            const nStat = classifyLevel(n, 110, 220);
+            const pStat = classifyLevel(p, 18, 45);
+            const kStat = classifyLevel(k, 110, 240);
+
+            // Compute 0-100 Soil Health Score
+            let score = 40;
+            if (ph >= 6.0 && ph <= 7.5) score += 20;
+            else if (ph >= 5.5 && ph <= 8.0) score += 12;
+            else score += 4;
+
+            [nStat, pStat, kStat].forEach(s => {
+                if (s.label === "Optimal") score += 13;
+                else if (s.label === "High") score += 9;
+                else score += 4;
+            });
+            score = Math.min(100, Math.round(score));
+
+            let phAdvice = "";
+            if (ph < 5.5) {
+                phAdvice = "Strongly acidic soil — apply agricultural lime (200–400 kg/acre) to raise pH and unlock phosphorus.";
+            } else if (ph <= 7.5) {
+                phAdvice = "Ideal near-neutral pH — maximum nutrient availability for most Rabi & Kharif crops.";
+            } else {
+                phAdvice = "Alkaline soil — incorporate gypsum + organic farmyard manure (FYM) and green manuring (Dhaincha).";
+            }
+
+            const fixes = [];
+            if (nStat.label === "Low") fixes.push("Boost Nitrogen with split Urea doses or green manuring.");
+            if (pStat.label === "Low") fixes.push("Apply basal DAP or Single Super Phosphate (SSP) near root zone.");
+            if (kStat.label === "Low") fixes.push("Supplement Potassium with Muriate of Potash (MOP) to improve drought resistance.");
+            if (fixes.length === 0) fixes.push("NPK levels are well-balanced — maintain with standard crop-stage nutrition and organic compost.");
+
+            // Match top 3 crops by pH fit
+            const matchedCrops = Object.entries(TERRA_DATA.crops)
+                .map(([name, c]) => {
+                    const inRange = ph >= c.phMin && ph <= c.phMax;
+                    const dist = inRange ? 0 : Math.min(Math.abs(ph - c.phMin), Math.abs(ph - c.phMax));
+                    return { name, icon: c.icon, season: c.season, dist };
+                })
+                .sort((a, b) => a.dist - b.dist)
+                .slice(0, 3);
+
+            document.getElementById("soil-placeholder").style.display = "none";
+            showResult("soil-result", `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <span style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Soil Health Score (${soilType})</span>
+                        <h2 style="font-size:34px; color:var(--green-primary); margin:0;">${score} / 100</h2>
+                    </div>
+                    <span class="tag-pill">${score >= 80 ? "✅ Fertile & Balanced" : score >= 60 ? "⚠️ Needs Minor Tuning" : "🚨 Needs Reclamation"}</span>
+                </div>
+
+                <div class="meter-row">
+                    <div class="meter-header"><span>Nitrogen (N): ${n} mg/kg</span><span>${nStat.label}</span></div>
+                    <div class="meter-track"><div class="meter-fill ${nStat.cls}" style="width:${nStat.pct}%"></div></div>
+                </div>
+                <div class="meter-row">
+                    <div class="meter-header"><span>Phosphorus (P): ${p} mg/kg</span><span>${pStat.label}</span></div>
+                    <div class="meter-track"><div class="meter-fill ${pStat.cls}" style="width:${pStat.pct}%"></div></div>
+                </div>
+                <div class="meter-row">
+                    <div class="meter-header"><span>Potassium (K): ${k} mg/kg</span><span>${kStat.label}</span></div>
+                    <div class="meter-track"><div class="meter-fill ${kStat.cls}" style="width:${kStat.pct}%"></div></div>
+                </div>
+
+                <div style="background:white; padding:14px; border-radius:10px; border:1px solid var(--border-light); margin-top:16px;">
+                    <p style="font-size:13.5px;"><strong>pH Observation (${ph}):</strong> ${phAdvice}</p>
+                    <ul style="margin:10px 0 0 18px; font-size:13.5px; color:var(--text-body);">
+                        ${fixes.map(f => `<li>${f}</li>`).join("")}
+                    </ul>
+                </div>
+
+                <div style="margin-top:16px;">
+                    <strong style="font-size:13.5px;">Top Crops Suited for pH ${ph}:</strong>
+                    <div class="chip-row">
+                        ${matchedCrops.map(c => `<a href="crops.html?crop=${encodeURIComponent(c.name)}" class="chip-btn">${c.icon} ${c.name} (${c.season})</a>`).join("")}
+                    </div>
+                </div>
+
+                <div style="margin-top:16px;">
+                    <a href="crop-doctor.html" class="btn-yellow" style="width:100%;">🤖 Open AI Crop Recommender (Soil Synced!)</a>
+                </div>
+            `);
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const saved = getTerraState().soil;
+            if (saved) {
+                document.getElementById("ph").value = saved.ph;
+                document.getElementById("nitrogen").value = saved.n;
+                document.getElementById("phosphorus").value = saved.p;
+                document.getElementById("potassium").value = saved.k;
+                if (saved.soilType) document.getElementById("soil-type").value = saved.soilType;
+            }
+        });
+    </script>
+</body>
+</html>

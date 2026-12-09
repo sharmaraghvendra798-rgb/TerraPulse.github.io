@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Encyclopedia — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/misty-paddy.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Crop Encyclopedia</span></div>
+                    <span class="tag-pill">🌾 Smart Crop Intelligence</span>
+                    <h1>Crop Encyclopedia &amp; Cultivation Guide</h1>
+                    <p>Filter crops by growing season, inspect soil pH and NPK targets, and jump directly to live Mandi rates or Profit planning.</p>
+                </div>
+                <a href="crop-doctor.html" class="btn-yellow">🩺 Need Crop Recommendation?</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:26px;">
+                    <div class="tabs" style="margin-bottom:0;" id="season-tabs">
+                        <button type="button" class="tab-btn active" data-season="All">All Seasons</button>
+                        <button type="button" class="tab-btn" data-season="Rabi">Rabi</button>
+                        <button type="button" class="tab-btn" data-season="Kharif">Kharif</button>
+                        <button type="button" class="tab-btn" data-season="Annual">Annual</button>
+                    </div>
+                    <input type="text" id="crop-search" placeholder="🔍 Search crop or variety..."
+                        style="padding:11px 16px; border:1.5px solid var(--border-light); border-radius:10px; min-width:250px; background:white; outline:none;">
+                </div>
+
+                <div class="feature-grid-4" id="crops-grid"></div>
+
+                <div id="crop-detail-panel" class="result-box" style="margin-top:32px;"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let activeSeason = "All";
+
+        function renderCrops() {
+            const query = document.getElementById("crop-search").value.trim().toLowerCase();
+            const grid = document.getElementById("crops-grid");
+            const entries = Object.entries(TERRA_DATA.crops).filter(([name, c]) => {
+                const matchSeason = activeSeason === "All" || c.season.toLowerCase().includes(activeSeason.toLowerCase());
+                const matchQuery = !query || name.toLowerCase().includes(query) || c.varieties.toLowerCase().includes(query) || c.pests.toLowerCase().includes(query);
+                return matchSeason && matchQuery;
+            });
+
+            if (entries.length === 0) {
+                grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px;">No crops matched your filter.</p>`;
+                return;
+            }
+
+            grid.innerHTML = entries.map(([name, c]) => `
+                <div class="crop-card">
+                    <div>
+                        <span class="crop-season-tag">${c.season}</span>
+                        <h3 style="font-size:21px; margin-bottom:8px;">${c.icon} ${name}</h3>
+                        <p style="font-size:13.5px; color:var(--text-body); margin-bottom:10px;">${c.soil}</p>
+                        <div style="font-size:12.5px; color:var(--text-muted); display:grid; gap:4px; margin-bottom:16px;">
+                            <span>⏱️ Duration: <strong>${c.duration}</strong></span>
+                            <span>🏛️ MSP Benchmark: <strong>${formatINR(c.msp)}/qtl</strong></span>
+                            <span>🧪 Ideal pH: <strong>${c.phMin} – ${c.phMax}</strong></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" style="width:100%; padding:10px;" onclick="inspectCrop('${name}')">
+                        View Full Guide
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        window.inspectCrop = function(name) {
+            const c = TERRA_DATA.crops[name];
+            if (!c) return;
+            showResult("crop-detail-panel", `
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; margin-bottom:16px;">
+                    <h2 style="margin:0;">${c.icon} ${name} — Complete Cultivation Blueprint</h2>
+                    <span class="tag-pill">${c.season} • ${c.duration}</span>
+                </div>
+
+                <div class="form-grid-2" style="gap:16px;">
+                    <div style="background:white; padding:16px; border-radius:12px; border:1px solid var(--border-light);">
+                        <p><strong>💧 Water Schedule:</strong><br>${c.water}</p>
+                        <p style="margin-top:10px;"><strong>🌱 Soil &amp; pH Target:</strong><br>${c.soil} (pH ${c.phMin} – ${c.phMax})</p>
+                        <p style="margin-top:10px;"><strong>🌾 Top Varieties:</strong><br>${c.varieties}</p>
+                    </div>
+                    <div style="background:white; padding:16px; border-radius:12px; border:1px solid var(--border-light);">
+                        <p><strong>🧪 Recommended NPK (kg/acre):</strong><br>Nitrogen: ${c.npkPerAcre.n} kg • Phosphorus: ${c.npkPerAcre.p} kg • Potassium: ${c.npkPerAcre.k} kg</p>
+                        <p style="margin-top:10px;"><strong>🌰 Standard Seed Rate:</strong><br>${c.seedRateKgPerAcre} kg/acre • Avg Yield: ${c.avgYieldQtlPerAcre} qtl/acre</p>
+                        <p style="margin-top:10px;"><strong>🐛 Pest &amp; Disease Watch:</strong><br>${c.pests}</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+                    <a href="mandi.html?crop=${encodeURIComponent(name)}" class="btn-primary">📊 Check ${name} Mandi Prices</a>
+                    <a href="profit.html?crop=${encodeURIComponent(name)}&price=${c.msp}" class="btn-yellow">💰 Estimate ${name} Profit</a>
+                    <a href="irrigation.html?crop=${encodeURIComponent(name)}" class="btn-outline">💧 Water &amp; NPK Plan</a>
+                </div>
+            `);
+            document.getElementById("crop-detail-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+
+        document.querySelectorAll("#season-tabs .tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#season-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                activeSeason = btn.dataset.season;
+                renderCrops();
+            });
+        });
+
+        document.getElementById("crop-search").addEventListener("input", renderCrops);
+
+        document.addEventListener("DOMContentLoaded", () => {
+            hydrateDynamicCropsFromState();
+            renderCrops();
+            const qCrop = getQueryParam("crop");
+            if (qCrop) {
+                ensureCropMetadata(qCrop);
+                renderCrops();
+                if (TERRA_DATA.crops[qCrop]) inspectCrop(qCrop);
+            }
+        });
+    </script>
+</body>
+</html>

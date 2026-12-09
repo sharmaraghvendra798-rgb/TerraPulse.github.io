@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mandi Price Finder — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/golden-wheat.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>AI Mandi Price Finder</span></div>
+                    <span class="tag-pill">📊 All-India Agmarknet &amp; Custom Data Engine</span>
+                    <h1>AI Mandi Price Finder &amp; Arbitrage</h1>
+                    <p>Works across all 28 States, 8 UTs, and every city in India. Compare live or benchmark rates, or upload/paste any JSON, CSV, TSV, or text dataset.</p>
+                </div>
+                <a href="profit.html" class="btn-yellow">💰 Open Profit Calculator</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-card" style="max-width:100%; margin-bottom:20px;">
+                    <div class="mandi-filter-bar">
+                        <div class="form-group" style="margin-top:0;">
+                            <label for="crop-select">Select Commodity</label>
+                            <select id="crop-select"></select>
+                        </div>
+
+                        <div class="form-group" style="margin-top:0;">
+                            <label for="state-select">Select State / UT (All 36)</label>
+                            <select id="state-select"></select>
+                        </div>
+
+                        <div class="form-group" style="margin-top:0;">
+                            <label for="market-filter">City / District / Mandi (Any City)</label>
+                            <input type="text" id="market-filter" list="city-datalist" placeholder="Type or pick any city (e.g. Phagwara, Indore, Leh)...">
+                            <datalist id="city-datalist"></datalist>
+                        </div>
+
+                        <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+                            <button type="button" id="compare-btn" class="btn-primary" style="height:48px; padding:0 22px;">
+                                🔍 Compare Prices
+                            </button>
+                            <button type="button" id="clear-filter-btn" class="btn-outline" style="height:48px; padding:0 16px;">
+                                ✕ Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <details id="custom-data-panel" style="margin-top:16px; border-top:1px solid var(--border-light); padding-top:12px;">
+                        <summary style="cursor:pointer; font-weight:700; color:var(--green-primary); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                            <span>📥 Provide Any Custom Data (Upload CSV / JSON / TXT, Paste Table, or Quick Add)</span>
+                            <span id="custom-count-badge" class="tag-pill" style="font-size:11px;">0 Custom Rows</span>
+                        </summary>
+
+                        <div style="margin-top:14px; display:grid; gap:14px;">
+                            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                                <label class="btn-outline" style="cursor:pointer; padding:9px 14px; font-size:13px;">
+                                    📂 Upload File (.csv, .tsv, .json, .txt)
+                                    <input type="file" id="custom-file-input" accept=".csv,.tsv,.json,.txt,.ndjson" style="display:none;">
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer;">
+                                    <input type="checkbox" id="custom-only-toggle" style="width:16px; height:16px; accent-color:var(--green-primary);">
+                                    Show ONLY my imported data
+                                </label>
+                                <span id="import-status-msg" style="font-size:13px; color:var(--green-primary); font-weight:600;"></span>
+                            </div>
+
+                            <div class="form-grid-2" style="gap:10px;">
+                                <textarea id="custom-mandi-input" rows="4" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid var(--border-light); font-size:13px;"
+                                    placeholder="Paste ANY format:&#10;• CSV/TSV/Pipe: Azadpur, North Delhi, Delhi, 2650&#10;• 2-col or 3-col: Phagwara, Punjab, 2560  OR  Tomato, Kolar, 1520&#10;• Key-Value: State: Kerala, City: Kochi, Crop: Pepper, Price: 62000&#10;• JSON: [{&quot;crop&quot;:&quot;Wheat&quot;,&quot;market&quot;:&quot;Patna&quot;,&quot;state&quot;:&quot;Bihar&quot;,&quot;modal&quot;:2480}]"></textarea>
+
+                                <div style="background:var(--bg-mint-soft); padding:12px; border-radius:10px; border:1px solid var(--border-light);">
+                                    <strong style="font-size:13px; display:block; margin-bottom:8px;">⚡ Quick Add Single Entry</strong>
+                                    <div class="form-grid-2" style="gap:8px;">
+                                        <input type="text" id="qa-crop" placeholder="Crop (e.g. Wheat)" style="padding:8px 10px; border:1px solid var(--border-light); border-radius:8px; font-size:13px;">
+                                        <input type="text" id="qa-city" placeholder="City / Market" style="padding:8px 10px; border:1px solid var(--border-light); border-radius:8px; font-size:13px;">
+                                        <input type="text" id="qa-state" placeholder="State (e.g. Bihar)" style="padding:8px 10px; border:1px solid var(--border-light); border-radius:8px; font-size:13px;">
+                                        <input type="number" id="qa-price" placeholder="Modal Price (₹/qtl)" min="1" style="padding:8px 10px; border:1px solid var(--border-light); border-radius:8px; font-size:13px;">
+                                    </div>
+                                    <button type="button" id="qa-add-btn" class="btn-yellow" style="margin-top:8px; padding:8px 14px; font-size:13px; width:100%;">
+                                        + Add Single Row
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="import-data-btn" class="btn-primary">📥 Parse &amp; Import Data</button>
+                                <button type="button" id="clear-custom-btn" class="btn-outline">🗑️ Clear Imported Rows</button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+
+                <div id="price-result" class="result-box show" style="display:block; margin-top:0; background:white; border-left:none; border:1.5px solid var(--border-light);"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let latestPrices = [];
+        let latestCrop = "Wheat";
+        let rawMandiCache = null;
+        let currentRequestId = 0;
+
+        function updateCustomBadge() {
+            const badge = document.getElementById("custom-count-badge");
+            if (badge) {
+                const count = getCustomMandiRecords().length;
+                badge.textContent = `${count} Custom Row${count === 1 ? "" : "s"}`;
+            }
+        }
+
+        function refreshCityDatalist(state) {
+            const dl = document.getElementById("city-datalist");
+            if (!dl) return;
+            const cities = getCitiesForState(state || "All");
+            dl.innerHTML = cities.map(c => `<option value="${escapeHtml(c)}">`).join("");
+        }
+
+        function populateDropdowns(selectedCrop, selectedState) {
+            const cropSel = document.getElementById("crop-select");
+            const stateSel = document.getElementById("state-select");
+            const crops = getAvailableCrops();
+            const states = getAvailableStates();
+
+            cropSel.innerHTML = `<option value="All">🌾 All Commodities (${crops.length})</option>` +
+                crops.map(c => {
+                    const icon = TERRA_DATA.crops?.[c]?.icon || "🌾";
+                    return `<option value="${escapeHtml(c)}">${icon} ${escapeHtml(c)}</option>`;
+                }).join("");
+
+            stateSel.innerHTML = `<option value="All">🇮🇳 All India (28 States &amp; 8 UTs)</option>` +
+                states.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+            if (selectedCrop && (selectedCrop === "All" || crops.some(c => c.toLowerCase() === selectedCrop.toLowerCase()))) {
+                const match = selectedCrop === "All" ? "All" : crops.find(c => c.toLowerCase() === selectedCrop.toLowerCase());
+                cropSel.value = match;
+            }
+            const resolvedState = resolveStateName(selectedState);
+            if (resolvedState === "All" || states.includes(resolvedState)) {
+                stateSel.value = resolvedState;
+            }
+            refreshCityDatalist(stateSel.value);
+            updateCustomBadge();
+        }
+
+        window.downloadMandiCSV = function () {
+            if (!latestPrices.length) return;
+            const rows = [["Crop", "Market", "District", "State", "Min Price", "Max Price", "Modal Price"]];
+            latestPrices.forEach(p => rows.push([p.crop || latestCrop, p.market, p.district, p.state, p.min, p.max, p.modal]));
+            const csv = rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+            const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `TerraPulse_${latestCrop}_Mandi_Prices.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        window.resetMandiFilter = function () {
+            document.getElementById("market-filter").value = "";
+            findPrices();
+        };
+
+        function getCombinedLocalRows(crop, state, cityQuery) {
+            const customOnlyMode = document.getElementById("custom-only-toggle")?.checked;
+            if (customOnlyMode) {
+                const custom = getCustomMandiRecords().filter(r =>
+                    (crop === "All" || r.crop.toLowerCase() === crop.toLowerCase()) &&
+                    (state === "All" || r.state.toLowerCase() === resolveStateName(state).toLowerCase())
+                );
+                return custom;
+            }
+            return buildIndiaRegionalRows(crop, state, cityQuery);
+        }
+
+        function renderMandiResults(prices, crop, state, sourceLabel, isLive) {
+            const filterRaw = (document.getElementById("market-filter").value || "").trim();
+            const terms = filterRaw.toLowerCase().split(/[\s,]+/).filter(Boolean);
+
+            let filtered = prices.filter(item => {
+                if (!terms.length) return true;
+                const hay = `${item.market} ${item.district} ${item.state} ${item.crop}`.toLowerCase();
+                return terms.every(t => hay.includes(t));
+            });
+
+            const customOnlyMode = document.getElementById("custom-only-toggle")?.checked;
+            if (!filtered.length && filterRaw && !customOnlyMode) {
+                const synthCrop = crop === "All" ? "Wheat" : crop;
+                const synthState = state !== "All" ? state : (findStateForCity(filterRaw) || "India");
+                const synthRow = buildCityBenchmarkRow(synthCrop, filterRaw, synthState);
+                filtered = [synthRow];
+            }
+
+            const cropInfo = crop !== "All" ? (TERRA_DATA.crops?.[crop] || null) : null;
+            const msp = cropInfo && Number.isFinite(Number(cropInfo.msp)) ? Number(cropInfo.msp) : null;
+
+            if (!filtered.length) {
+                latestPrices = [];
+                latestCrop = crop;
+                showResult("price-result", `
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                        <div>
+                            <span class="tag-pill">📥 Custom Data Mode</span>
+                            <h2 style="margin-top:10px; margin-bottom:4px;">${cropInfo?.icon || "🌾"} ${escapeHtml(crop)} Market Intelligence (${escapeHtml(state)})</h2>
+                            <p style="font-size:13px; color:var(--text-muted);">${escapeHtml(sourceLabel)}</p>
+                        </div>
+                        <button type="button" class="btn-primary" onclick="document.getElementById('custom-only-toggle').checked=false; resetMandiFilter();">Show All India Data</button>
+                    </div>
+                    <div style="padding:20px; border-radius:12px; background:#fefce8; border:1px solid #fde047; color:#713f12;">
+                        <strong>No custom rows match</strong> for <strong>${escapeHtml(crop)}</strong> in <strong>${escapeHtml(state)}</strong>${filterRaw ? ` ("${escapeHtml(filterRaw)}")` : ""}.
+                        <div style="margin-top:6px; font-size:13.5px;">Import data above, switch Commodity/State to <strong>All</strong>, or uncheck <em>Show ONLY my imported data</em>.</div>
+                    </div>
+                `);
+                return;
+            }
+
+            filtered.sort((a, b) => b.modal - a.modal);
+            latestPrices = filtered;
+            latestCrop = crop;
+
+            const effectiveCropForState = crop === "All" ? (filtered[0].crop || "Wheat") : crop;
+            saveTerraState({
+                selectedCrop: effectiveCropForState,
+                selectedState: state,
+                selectedCity: filterRaw || filtered[0].district || filtered[0].market,
+                lastMandiPrice: filtered[0].modal,
+                lastMandiMarket: filtered[0].market
+            });
+
+            const highest = filtered[0];
+            const lowest = filtered[filtered.length - 1];
+            const avgModal = Math.round(filtered.reduce((s, x) => s + x.modal, 0) / filtered.length);
+            const spread = highest.modal - lowest.modal;
+            const mspDiff = msp !== null ? highest.modal - msp : null;
+
+            const topBars = filtered.slice(0, 7).map(item => {
+                const pct = highest.modal > 0 ? Math.max(18, Math.round((item.modal / highest.modal) * 100)) : 20;
+                const tag = item.isCustom ? " [Your Data]" : "";
+                return `
+                    <div class="meter-row">
+                        <div class="meter-header">
+                            <span>${escapeHtml(item.crop)} • ${escapeHtml(item.market)}${item.district && item.district !== item.market ? ` (${escapeHtml(item.district)}, ${escapeHtml(item.state)})` : ` (${escapeHtml(item.state)})`}${tag}</span>
+                            <span>${formatINR(item.modal)} / qtl</span>
+                        </div>
+                        <div class="meter-track">
+                            <div class="meter-fill ${item.modal === highest.modal ? "yellow" : ""}" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const rowsHtml = filtered.slice(0, 200).map(item => {
+                const rowCrop = item.crop || effectiveCropForState;
+                const badge = item.isCustom
+                    ? `<span style="font-size:11px; background:#dbeafe; color:#1e40af; padding:2px 6px; border-radius:6px; font-weight:700;">Custom</span>`
+                    : (item.isSynthesized
+                        ? `<span style="font-size:11px; background:#fef9c3; color:#854d0e; padding:2px 6px; border-radius:6px; font-weight:700;">Regional Est.</span>`
+                        : `<span style="font-size:11px; background:#dcfce7; color:#166534; padding:2px 6px; border-radius:6px; font-weight:700;">Verified</span>`);
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(rowCrop)}</strong></td>
+                        <td><strong>${escapeHtml(item.market)}</strong> ${badge}</td>
+                        <td>${escapeHtml(item.district || "—")}</td>
+                        <td>${escapeHtml(item.state)}</td>
+                        <td>${item.min ? formatINR(item.min) : "—"}</td>
+                        <td>${item.max ? formatINR(item.max) : "—"}</td>
+                        <td><strong style="color:var(--green-primary);">${formatINR(item.modal)}</strong></td>
+                        <td>
+                            <a href="profit.html?crop=${encodeURIComponent(rowCrop)}&price=${encodeURIComponent(item.modal)}&market=${encodeURIComponent(item.market)}"
+                               style="font-weight:700; color:var(--green-primary); font-size:12.5px;">
+                                Use Price →
+                            </a>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            showResult("price-result", `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+                    <div>
+                        <span class="tag-pill">${isLive ? "🟢 Live Agmarknet + All-India + Custom Data" : "🟡 All-India Regional + Custom Dataset"}</span>
+                        <h2 style="margin-top:10px; margin-bottom:2px;">${cropInfo?.icon || "🌾"} ${crop === "All" ? "All Commodities" : escapeHtml(crop)} Market Intelligence (${escapeHtml(state === "All" ? "All India" : state)})</h2>
+                        <p style="font-size:13px; color:var(--text-muted);">${escapeHtml(sourceLabel)} • ${filtered.length} market${filtered.length === 1 ? "" : "s"} analyzed</p>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn-outline" onclick="downloadMandiCSV()">⬇️ Export CSV</button>
+                        <a href="profit.html?crop=${encodeURIComponent(highest.crop || effectiveCropForState)}&price=${encodeURIComponent(highest.modal)}&market=${encodeURIComponent(highest.market)}" class="btn-yellow">
+                            💰 Calculate Profit @ ${formatINR(highest.modal)}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid" style="margin-bottom:22px;">
+                    <div class="stat-card yellow-accent">
+                        <div class="stat-icon">📈</div>
+                        <h3>${formatINR(highest.modal)}</h3>
+                        <p>Highest: ${escapeHtml(highest.market)}, ${escapeHtml(highest.state)}</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚖️</div>
+                        <h3>${formatINR(avgModal)}</h3>
+                        <p>Average Modal Rate / qtl</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📉</div>
+                        <h3>${formatINR(lowest.modal)}</h3>
+                        <p>Lowest: ${escapeHtml(lowest.market)}, ${escapeHtml(lowest.state)}</p>
+                    </div>
+                    <div class="stat-card yellow-accent">
+                        <div class="stat-icon">🏛️</div>
+                        <h3>${msp !== null ? formatINR(msp) : formatINR(spread)}</h3>
+                        <p>${mspDiff !== null
+                            ? (mspDiff >= 0 ? `Top is +${formatINR(mspDiff)} above MSP` : `Top is ${formatINR(Math.abs(mspDiff))} below MSP`)
+                            : "Arbitrage Spread across markets"}</p>
+                    </div>
+                </div>
+
+                <div style="background:var(--bg-mint-soft); padding:20px; border-radius:14px; border:1px solid var(--border-light); margin-bottom:22px;">
+                    <h3 style="margin-bottom:10px;">Top Performing Mandis (₹ / Quintal)</h3>
+                    ${topBars}
+                </div>
+
+                <h3>Detailed Mandi Table (${filtered.length})</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Market</th>
+                                <th>District / City</th>
+                                <th>State</th>
+                                <th>Min</th>
+                                <th>Max</th>
+                                <th>Modal Price</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>
+            `);
+        }
+
+        window.findPrices = async function () {
+            const reqId = ++currentRequestId;
+            const crop = document.getElementById("crop-select").value || "Wheat";
+            const state = document.getElementById("state-select").value || "All";
+            const cityQuery = (document.getElementById("market-filter").value || "").trim();
+            const customOnlyMode = document.getElementById("custom-only-toggle")?.checked;
+
+            const localRows = getCombinedLocalRows(crop, state, cityQuery);
+            rawMandiCache = {
+                prices: localRows,
+                crop,
+                state,
+                sourceLabel: customOnlyMode
+                    ? "Showing your imported custom dataset"
+                    : "All-India regional & custom data • Checking live Agmarknet feed...",
+                isLive: false
+            };
+            renderMandiResults(localRows, crop, state, rawMandiCache.sourceLabel, false);
+
+            if (customOnlyMode || crop === "All") return;
+
+            const apiCommodity = TERRA_DATA.crops?.[crop]?.mandiName || crop;
+            try {
+                const url = new URL("https://api.dharun.dev/v1/mandi");
+                url.searchParams.set("commodity", apiCommodity);
+                url.searchParams.set("limit", "100");
+                if (state !== "All") url.searchParams.set("state", state);
+
+                const response = await fetchWithTimeout(url.toString(), 3200);
+                if (reqId !== currentRequestId || !response.ok) throw new Error("API unavailable");
+                const body = await response.json();
+                const rawList = Array.isArray(body) ? body : (Array.isArray(body?.data) ? body.data : []);
+                const liveParsed = rawList.map(r => normalizeMandiRecord(r, crop)).filter(r => r.modal > 0);
+                if (!liveParsed.length) throw new Error("No live rows");
+
+                const customOnly = getCustomMandiRecords().filter(r =>
+                    r.crop.toLowerCase() === crop.toLowerCase() &&
+                    (state === "All" || r.state.toLowerCase() === resolveStateName(state).toLowerCase())
+                );
+                const merged = [...customOnly, ...liveParsed, ...localRows.filter(r => !r.isCustom)];
+                const seen = new Set();
+                const unique = merged.filter(r => {
+                    const key = `${r.crop}|${r.market}|${r.state}`.toLowerCase();
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                rawMandiCache = { prices: unique, crop, state, sourceLabel: "Live Agmarknet + All-India benchmark + Custom data", isLive: true };
+                renderMandiResults(unique, crop, state, rawMandiCache.sourceLabel, true);
+            } catch {
+                if (reqId !== currentRequestId) return;
+                const label = "All-India regional benchmark & custom dataset active";
+                rawMandiCache = { prices: localRows, crop, state, sourceLabel: label, isLive: false };
+                renderMandiResults(localRows, crop, state, label, false);
+            }
+        };
+
+        function handleParsedImport(parsed, defaultCrop) {
+            const msgEl = document.getElementById("import-status-msg");
+            if (!parsed.length) {
+                if (msgEl) {
+                    msgEl.style.color = "#dc2626";
+                    msgEl.textContent = "Could not detect valid price rows. Include at least a market/city and numeric price.";
+                }
+                return;
+            }
+            const addedCount = addCustomMandiRecords(parsed, defaultCrop);
+            const firstCrop = parsed[0].crop || defaultCrop;
+            const currentState = document.getElementById("state-select").value || "All";
+            populateDropdowns(firstCrop, currentState);
+            if (msgEl) {
+                msgEl.style.color = "var(--green-primary)";
+                msgEl.textContent = `✅ Imported ${addedCount} row${addedCount === 1 ? "" : "s"} (including crop "${firstCrop}")!`;
+            }
+            findPrices();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const st = getTerraState();
+            const qCrop = getQueryParam("crop") || st.selectedCrop || "Wheat";
+            const qState = getQueryParam("state") || st.selectedState || "All";
+            populateDropdowns(qCrop, qState);
+
+            const qSearch = getQueryParam("q") || getQueryParam("market") || getQueryParam("city");
+            if (qSearch) document.getElementById("market-filter").value = qSearch;
+
+            document.getElementById("state-select").addEventListener("change", (e) => {
+                refreshCityDatalist(e.target.value);
+                findPrices();
+            });
+            document.getElementById("crop-select").addEventListener("change", findPrices);
+            document.getElementById("market-filter").addEventListener("input", () => {
+                if (rawMandiCache) {
+                    renderMandiResults(rawMandiCache.prices, rawMandiCache.crop, rawMandiCache.state, rawMandiCache.sourceLabel, rawMandiCache.isLive);
+                }
+            });
+            document.getElementById("market-filter").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") findPrices();
+            });
+            document.getElementById("compare-btn").addEventListener("click", findPrices);
+            document.getElementById("clear-filter-btn").addEventListener("click", resetMandiFilter);
+            document.getElementById("custom-only-toggle").addEventListener("change", findPrices);
+
+            document.getElementById("import-data-btn").addEventListener("click", () => {
+                const selCrop = document.getElementById("crop-select").value;
+                const defaultCrop = selCrop === "All" ? "Wheat" : selCrop;
+                const raw = document.getElementById("custom-mandi-input").value;
+                const parsed = parseAnyInputData(raw, defaultCrop);
+                handleParsedImport(parsed, defaultCrop);
+                if (parsed.length) document.getElementById("custom-mandi-input").value = "";
+            });
+
+            document.getElementById("custom-file-input").addEventListener("change", (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const selCrop = document.getElementById("crop-select").value;
+                    const defaultCrop = selCrop === "All" ? "Wheat" : selCrop;
+                    const parsed = parseAnyInputData(String(reader.result || ""), defaultCrop);
+                    handleParsedImport(parsed, defaultCrop);
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+            });
+
+            document.getElementById("qa-add-btn").addEventListener("click", () => {
+                const selCrop = document.getElementById("crop-select").value;
+                const defaultCrop = selCrop === "All" ? "Wheat" : selCrop;
+                const crop = document.getElementById("qa-crop").value.trim() || defaultCrop;
+                const market = document.getElementById("qa-city").value.trim() || "Local Mandi";
+                const state = document.getElementById("qa-state").value.trim() || (document.getElementById("state-select").value !== "All" ? document.getElementById("state-select").value : "India");
+                const modal = parseCleanNumber(document.getElementById("qa-price").value, 0);
+                if (modal <= 0) {
+                    alert("Please enter a valid modal price (> 0).");
+                    return;
+                }
+                handleParsedImport([{ crop, market, district: market, state, modal }], crop);
+                document.getElementById("qa-city").value = "";
+                document.getElementById("qa-price").value = "";
+            });
+
+            document.getElementById("clear-custom-btn").addEventListener("click", () => {
+                saveTerraState({ customMandiRecords: [], customCropMeta: {} });
+                populateDropdowns(document.getElementById("crop-select").value, document.getElementById("state-select").value);
+                document.getElementById("import-status-msg").textContent = "Custom imported rows cleared.";
+                findPrices();
+            });
+
+            findPrices();
+        });
+    </script>
+</body>
+</html>

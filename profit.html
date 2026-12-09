@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Profit &amp; ROI Calculator — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/golden-wheat.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Crop Profit Calculator</span></div>
+                    <span class="tag-pill">💰 Farm Financial Planner</span>
+                    <h1>Crop Profit, ROI &amp; Break-Even Calculator</h1>
+                    <p>Plan input expenses, calculate net profit and ROI %, find your break-even selling price, and save scenarios to compare crops side by side.</p>
+                </div>
+                <a href="mandi.html" class="btn-outline">📊 Fetch Live Mandi Rate</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-layout">
+                    <!-- LEFT INPUT CARD -->
+                    <div class="tool-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <h2 style="margin:0;">Farm Cost &amp; Yield Inputs</h2>
+                            <div class="tabs" style="margin:0;">
+                                <button type="button" class="tab-btn active" id="mode-detailed-btn" onclick="setProfitMode('detailed')">Detailed</button>
+                                <button type="button" class="tab-btn" id="mode-quick-btn" onclick="setProfitMode('quick')">Quick</button>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="profit-crop">Crop Name</label>
+                                <select id="profit-crop" onchange="prefillCropDefaults()">
+                                    <option value="Wheat">🌾 Wheat</option>
+                                    <option value="Rice">🍚 Rice</option>
+                                    <option value="Maize">🌽 Maize</option>
+                                    <option value="Mustard">🌻 Mustard</option>
+                                    <option value="Cotton">☁️ Cotton</option>
+                                    <option value="Sugarcane">🎋 Sugarcane</option>
+                                    <option value="Soybean">🫘 Soybean</option>
+                                    <option value="Potato">🥔 Potato</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="selling-price">Selling Price (₹ / Quintal)</label>
+                                <input type="number" id="selling-price" value="2540" min="0">
+                            </div>
+                        </div>
+
+                        <!-- DETAILED INPUTS -->
+                        <div id="detailed-fields">
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="acres">Cultivated Area (Acres)</label>
+                                    <input type="number" id="acres" value="2" min="0.1" step="0.5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="yield-per-acre">Expected Yield (Quintals / Acre)</label>
+                                    <input type="number" id="yield-per-acre" value="20" min="0" step="0.5">
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="cost-seeds">Seeds &amp; Sowing (₹)</label>
+                                    <input type="number" id="cost-seeds" value="4200" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cost-fert">Fertilizer &amp; Pesticides (₹)</label>
+                                    <input type="number" id="cost-fert" value="9500" min="0">
+                                </div>
+                            </div>
+
+                            <div class="form-grid-2">
+                                <div class="form-group">
+                                    <label for="cost-labor">Labor &amp; Harvesting (₹)</label>
+                                    <input type="number" id="cost-labor" value="14000" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cost-other">Irrigation, Diesel &amp; Transport (₹)</label>
+                                    <input type="number" id="cost-other" value="6500" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- QUICK INPUTS -->
+                        <div id="quick-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="quick-cost">Total Farming Cost (₹)</label>
+                                <input type="number" id="quick-cost" value="34200" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="quick-production">Total Production (Quintals)</label>
+                                <input type="number" id="quick-production" value="40" min="0" step="0.5">
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:12px; margin-top:22px; flex-wrap:wrap;">
+                            <button type="button" class="btn-primary" style="flex:1;" onclick="calculateProfit()">
+                                💰 Calculate Profit &amp; ROI
+                            </button>
+                            <button type="button" class="btn-yellow" onclick="saveScenario()">
+                                + Save to Compare
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT RESULT PANEL -->
+                    <div class="result-panel">
+                        <h3>📊 Financial Breakdown</h3>
+                        <div id="profit-result" class="result-box show" style="margin-top:12px;"></div>
+
+                        <div style="margin-top:24px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <h4 style="margin:0;">📑 Saved Crop Comparison Ledger</h4>
+                                <button type="button" onclick="clearLedger()" style="background:none; border:none; color:#dc2626; font-size:12.5px; font-weight:700;">Clear</button>
+                            </div>
+                            <div id="ledger-container" style="margin-top:10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        let profitMode = "detailed";
+        let lastComputed = null;
+
+        window.setProfitMode = function(mode) {
+            profitMode = mode;
+            document.getElementById("detailed-fields").style.display = mode === "detailed" ? "block" : "none";
+            document.getElementById("quick-fields").style.display = mode === "quick" ? "block" : "none";
+            document.getElementById("mode-detailed-btn").classList.toggle("active", mode === "detailed");
+            document.getElementById("mode-quick-btn").classList.toggle("active", mode === "quick");
+            calculateProfit();
+        };
+
+        window.prefillCropDefaults = function() {
+            const cropName = document.getElementById("profit-crop").value;
+            const c = TERRA_DATA.crops[cropName] || ensureCropMetadata(cropName);
+            if (!c) return;
+            document.getElementById("selling-price").value = c.msp;
+            document.getElementById("yield-per-acre").value = c.avgYieldQtlPerAcre;
+            const acres = Number(document.getElementById("acres").value) || 2;
+            document.getElementById("cost-seeds").value = Math.round(c.seedRateKgPerAcre * c.seedCostPerKg * acres);
+            calculateProfit();
+        };
+
+        window.calculateProfit = function() {
+            const cropName = document.getElementById("profit-crop").value;
+            const price = Number(document.getElementById("selling-price").value);
+
+            let totalCost = 0;
+            let totalProduction = 0;
+            let acres = 1;
+            let breakdown = [];
+
+            if (profitMode === "detailed") {
+                acres = Number(document.getElementById("acres").value);
+                const ypa = Number(document.getElementById("yield-per-acre").value);
+                const s = Number(document.getElementById("cost-seeds").value);
+                const f = Number(document.getElementById("cost-fert").value);
+                const l = Number(document.getElementById("cost-labor").value);
+                const o = Number(document.getElementById("cost-other").value);
+
+                if ([acres, ypa, s, f, l, o, price].some(v => !Number.isFinite(v) || v < 0) || acres <= 0) {
+                    alert("Please enter valid non-negative numbers (acres must be > 0).");
+                    return;
+                }
+                totalCost = s + f + l + o;
+                totalProduction = acres * ypa;
+                breakdown = [
+                    { label: "Seeds & Sowing", val: s },
+                    { label: "Fertilizer & Protection", val: f },
+                    { label: "Labor & Harvesting", val: l },
+                    { label: "Irrigation & Transport", val: o }
+                ];
+            } else {
+                totalCost = Number(document.getElementById("quick-cost").value);
+                totalProduction = Number(document.getElementById("quick-production").value);
+                if ([totalCost, totalProduction, price].some(v => !Number.isFinite(v) || v < 0)) {
+                    alert("Please enter valid non-negative numbers.");
+                    return;
+                }
+            }
+
+            const revenue = totalProduction * price;
+            const netProfit = revenue - totalCost;
+            const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+            const breakEven = totalProduction > 0 ? totalCost / totalProduction : 0;
+            const profitPerAcre = profitMode === "detailed" ? netProfit / acres : netProfit;
+
+            lastComputed = {
+                crop: cropName,
+                cost: totalCost,
+                revenue,
+                profit: netProfit,
+                roi: roi.toFixed(1),
+                price
+            };
+
+            const breakdownHtml = breakdown.length && totalCost > 0 ? `
+                <h4 style="margin:16px 0 8px;">Expense Share</h4>
+                ${breakdown.map(b => {
+                    const pct = Math.round((b.val / totalCost) * 100);
+                    return `
+                        <div class="meter-row">
+                            <div class="meter-header"><span>${b.label} (${pct}%)</span><span>${formatINR(b.val)}</span></div>
+                            <div class="meter-track"><div class="meter-fill yellow" style="width:${pct}%"></div></div>
+                        </div>
+                    `;
+                }).join("")}
+            ` : "";
+
+            showResult("profit-result", `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <span style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">
+                            ${netProfit >= 0 ? "Projected Net Profit" : "Projected Net Loss"}
+                        </span>
+                        <h2 style="font-size:34px; color:${netProfit >= 0 ? "var(--green-primary)" : "#dc2626"}; margin:0;">
+                            ${netProfit < 0 ? "-" : ""}${formatINR(Math.abs(netProfit))}
+                        </h2>
+                    </div>
+                    <span class="tag-pill">${roi >= 0 ? "+" : ""}${roi.toFixed(1)}% ROI</span>
+                </div>
+
+                <div class="mini-kpi-grid" style="margin-top:14px;">
+                    <div class="mini-kpi"><span>Gross Revenue</span><strong>${formatINR(revenue)}</strong></div>
+                    <div class="mini-kpi"><span>Total Cost</span><strong>${formatINR(totalCost)}</strong></div>
+                    <div class="mini-kpi yellow"><span>Break-Even Price</span><strong>${formatINR(breakEven)} / qtl</strong></div>
+                    <div class="mini-kpi yellow"><span>${profitMode === "detailed" ? "Net / Acre" : "Total Yield"}</span><strong>${profitMode === "detailed" ? formatINR(profitPerAcre) : totalProduction + " qtl"}</strong></div>
+                </div>
+
+                ${breakdownHtml}
+            `);
+        };
+
+        function renderLedger() {
+            const ledger = getTerraState().profitLedger || [];
+            const container = document.getElementById("ledger-container");
+            if (!ledger.length) {
+                container.innerHTML = `<p style="font-size:13px; color:var(--text-muted);">Click "+ Save to Compare" to benchmark Wheat vs Mustard vs Cotton returns.</p>`;
+                return;
+            }
+            container.innerHTML = `
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Crop</th><th>Rate/qtl</th><th>Net Profit</th><th>ROI</th></tr></thead>
+                        <tbody>
+                            ${ledger.map(item => `
+                                <tr>
+                                    <td><strong>${item.crop}</strong></td>
+                                    <td>${formatINR(item.price)}</td>
+                                    <td style="color:${item.profit >= 0 ? "var(--green-primary)" : "#dc2626"}; font-weight:700;">${formatINR(item.profit)}</td>
+                                    <td>${item.roi}%</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        window.saveScenario = function() {
+            if (!lastComputed) calculateProfit();
+            if (!lastComputed) return;
+            const ledger = getTerraState().profitLedger || [];
+            ledger.unshift(lastComputed);
+            saveTerraState({ profitLedger: ledger.slice(0, 6) });
+            renderLedger();
+        };
+
+        window.clearLedger = function() {
+            saveTerraState({ profitLedger: [] });
+            renderLedger();
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const qCrop = getQueryParam("crop");
+            const qPrice = getQueryParam("price");
+            if (qCrop) ensureCropMetadata(qCrop, qPrice);
+
+            const sel = document.getElementById("profit-crop");
+            const crops = getAvailableCrops();
+            sel.innerHTML = crops.map(name => `<option value="${escapeHtml(name)}">${TERRA_DATA.crops[name]?.icon || "🌾"} ${escapeHtml(name)}</option>`).join("");
+
+            const st = getTerraState();
+            const initialCrop = (qCrop && crops.includes(qCrop)) ? qCrop : (st.selectedCrop && crops.includes(st.selectedCrop) ? st.selectedCrop : "Wheat");
+            sel.value = initialCrop;
+            prefillCropDefaults();
+
+            if (qPrice && Number.isFinite(Number(qPrice))) {
+                document.getElementById("selling-price").value = Number(qPrice);
+            } else if (!qCrop && st.lastMandiPrice && st.selectedCrop === initialCrop) {
+                document.getElementById("selling-price").value = Number(st.lastMandiPrice);
+            }
+            calculateProfit();
+            renderLedger();
+        });
+    </script>
+</body>
+</html>

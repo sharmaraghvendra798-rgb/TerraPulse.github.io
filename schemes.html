@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Govt Schemes, MSP &amp; KCC Hub — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/golden-wheat.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Govt Schemes &amp; Subsidies</span></div>
+                    <span class="tag-pill">🏛️ Farmer Welfare &amp; Credit</span>
+                    <h1>Govt Schemes, PMFBY Insurance &amp; KCC Hub</h1>
+                    <p>Estimate PMFBY crop insurance premiums, calculate Kisan Credit Card (4% effective interest) savings, and verify 2025–26 MSP benchmarks.</p>
+                </div>
+                <a href="profit.html" class="btn-yellow">💰 Plan Farm Profit</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-layout" style="margin-bottom:36px;">
+                    <!-- PMFBY INSURANCE CALCULATOR -->
+                    <div class="tool-card">
+                        <h2>🛡️ PMFBY Crop Insurance Estimator</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Farmers pay capped premiums (2% Kharif, 1.5% Rabi, 5% Commercial/Horticulture); government pays the balance.</p>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="pmfby-season">Crop Category</label>
+                                <select id="pmfby-season">
+                                    <option value="0.015">Rabi Food/Oilseed (1.5% Cap)</option>
+                                    <option value="0.02">Kharif Food/Oilseed (2.0% Cap)</option>
+                                    <option value="0.05">Commercial / Horticulture (5.0% Cap)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pmfby-sum">Sum Insured (₹)</label>
+                                <input type="number" id="pmfby-sum" value="120000" min="1000" step="5000">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width:100%; margin-top:18px;" onclick="calcPMFBY()">
+                            Calculate Insurance Premium
+                        </button>
+                        <div id="pmfby-result" class="result-box show"></div>
+                    </div>
+
+                    <!-- KCC LOAN CALCULATOR -->
+                    <div class="tool-card">
+                        <h2>💳 Kisan Credit Card (KCC) Calculator</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Short-term crop loans up to ₹3 Lakh qualify for 7% base interest minus 3% prompt repayment subsidy (4% effective).</p>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="kcc-amount">Loan Amount (₹)</label>
+                                <input type="number" id="kcc-amount" value="150000" min="1000" step="5000">
+                            </div>
+                            <div class="form-group">
+                                <label for="kcc-months">Repayment Tenure (Months)</label>
+                                <input type="number" id="kcc-months" value="12" min="1" max="12">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-yellow" style="width:100%; margin-top:18px;" onclick="calcKCC()">
+                            Calculate KCC Interest &amp; Subsidy
+                        </button>
+                        <div id="kcc-result" class="result-box show"></div>
+                    </div>
+                </div>
+
+                <!-- MSP BENCHMARK + SCHEMES -->
+                <div class="tool-card" style="max-width:100%;">
+                    <h2>🌾 MSP Benchmarks &amp; Key Schemes Directory</h2>
+                    <div class="table-wrapper" style="margin-bottom:24px;">
+                        <table>
+                            <thead><tr><th>Crop</th><th>Season</th><th>MSP Benchmark (₹/qtl)</th><th>Avg Yield / Acre</th><th>Gross Value / Acre at MSP</th></tr></thead>
+                            <tbody id="msp-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert-grid">
+                        <div class="alert-card good">
+                            <span style="font-size:26px;">💵</span>
+                            <div>
+                                <h4 style="margin-bottom:4px;">PM-KISAN Samman Nidhi</h4>
+                                <p style="font-size:13px; color:var(--text-body);">₹6,000/year direct income support in three ₹2,000 installments for eligible landholding farmer families.</p>
+                            </div>
+                        </div>
+                        <div class="alert-card">
+                            <span style="font-size:26px;">☀️</span>
+                            <div>
+                                <h4 style="margin-bottom:4px;">PM-KUSUM Solar Pump</h4>
+                                <p style="font-size:13px; color:var(--text-body);">Up to 60% subsidy for standalone solar agricultural pumps to cut diesel irrigation expenses.</p>
+                            </div>
+                        </div>
+                        <div class="alert-card good">
+                            <span style="font-size:26px;">📱</span>
+                            <div>
+                                <h4 style="margin-bottom:4px;">e-NAM Digital Mandi</h4>
+                                <p style="font-size:13px; color:var(--text-body);">Pan-India electronic trading portal connecting APMC mandis for transparent price discovery and direct bank settlement.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.calcPMFBY = function() {
+            const rate = Number(document.getElementById("pmfby-season").value);
+            const sum = Number(document.getElementById("pmfby-sum").value);
+            if (!Number.isFinite(sum) || sum <= 0) {
+                alert("Enter a valid Sum Insured amount.");
+                return;
+            }
+            const farmerShare = sum * rate;
+            const estActuarial = sum * 0.11; // typical actuarial benchmark ~11%
+            const govtSubsidy = Math.max(0, estActuarial - farmerShare);
+
+            showResult("pmfby-result", `
+                <div class="mini-kpi-grid">
+                    <div class="mini-kpi"><span>Your Premium Share</span><strong>${formatINR(farmerShare)}</strong></div>
+                    <div class="mini-kpi yellow"><span>Est. Govt Subsidy</span><strong>${formatINR(govtSubsidy)}</strong></div>
+                </div>
+                <p style="font-size:13px; margin-top:10px; color:var(--text-body);">
+                    Coverage up to <strong>${formatINR(sum)}</strong> against localized hailstorm, landslide, inundation, and post-harvest losses.
+                </p>
+            `);
+        };
+
+        window.calcKCC = function() {
+            const amount = Number(document.getElementById("kcc-amount").value);
+            const months = Number(document.getElementById("kcc-months").value);
+            if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(months) || months < 1 || months > 12) {
+                alert("Enter valid loan amount and months (1–12).");
+                return;
+            }
+
+            const eligibleCap = Math.min(amount, 300000);
+            const excess = Math.max(0, amount - 300000);
+            const baseInterest = amount * 0.07 * (months / 12);
+            const promptSubsidy = eligibleCap * 0.03 * (months / 12);
+            const effectiveInterest = (eligibleCap * 0.04 + excess * 0.07) * (months / 12);
+
+            showResult("kcc-result", `
+                <div class="mini-kpi-grid">
+                    <div class="mini-kpi"><span>4% Effective Interest</span><strong>${formatINR(effectiveInterest)}</strong></div>
+                    <div class="mini-kpi yellow"><span>Prompt Repayment Saved</span><strong>${formatINR(promptSubsidy)}</strong></div>
+                </div>
+                <p style="font-size:13px; margin-top:10px; color:var(--text-body);">
+                    Standard 7% interest would be ${formatINR(baseInterest)}. Repaying within 12 months saves you <strong>${formatINR(promptSubsidy)}</strong>.
+                </p>
+            `);
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            hydrateDynamicCropsFromState();
+            const tbody = document.getElementById("msp-table-body");
+            tbody.innerHTML = Object.entries(TERRA_DATA.crops).map(([name, c]) => `
+                <tr>
+                    <td><strong>${c.icon} ${escapeHtml(name)}</strong></td>
+                    <td>${escapeHtml(c.season)}</td>
+                    <td><strong>${formatINR(c.msp)}</strong></td>
+                    <td>${c.avgYieldQtlPerAcre} qtl</td>
+                    <td style="color:var(--green-primary); font-weight:700;">${formatINR(c.msp * c.avgYieldQtlPerAcre)}</td>
+                </tr>
+            `).join("");
+            calcPMFBY();
+            calcKCC();
+        });
+    </script>
+</body>
+</html>

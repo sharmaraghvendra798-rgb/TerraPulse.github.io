@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Irrigation &amp; NPK Scheduler — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/tractor-hills.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Irrigation &amp; NPK Scheduler</span></div>
+                    <span class="tag-pill">💧 Precision Water &amp; Nutrition</span>
+                    <h1>Smart Irrigation &amp; NPK Bag Scheduler</h1>
+                    <p>Calculate exact water volume in liters, irrigation intervals, drip savings, and convert crop NPK requirements into 50 kg Urea, DAP &amp; MOP bags.</p>
+                </div>
+                <a href="weather.html" class="btn-outline">⛅ Check Rain Forecast</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-layout">
+                    <div class="tool-card">
+                        <h2>Field &amp; Crop Parameters</h2>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="irr-crop">Select Crop</label>
+                                <select id="irr-crop">
+                                    <option value="Wheat">🌾 Wheat</option>
+                                    <option value="Rice">🍚 Rice</option>
+                                    <option value="Maize">🌽 Maize</option>
+                                    <option value="Mustard">🌻 Mustard</option>
+                                    <option value="Cotton">☁️ Cotton</option>
+                                    <option value="Sugarcane">🎋 Sugarcane</option>
+                                    <option value="Soybean">🫘 Soybean</option>
+                                    <option value="Potato">🥔 Potato</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="irr-acres">Field Area (Acres)</label>
+                                <input type="number" id="irr-acres" value="2" min="0.1" step="0.5">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="irr-stage">Current Growth Stage</label>
+                                <select id="irr-stage">
+                                    <option value="basal">Sowing / Basal Stage</option>
+                                    <option value="vegetative" selected>Vegetative / Tillering</option>
+                                    <option value="flowering">Flowering / Tasseling (Critical)</option>
+                                    <option value="maturity">Grain Filling / Maturity</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="irr-soil">Soil Texture</label>
+                                <select id="irr-soil">
+                                    <option value="loamy">Loamy (Standard Retention)</option>
+                                    <option value="sandy">Sandy (Fast Draining)</option>
+                                    <option value="clay">Clay / Black (High Retention)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="irr-method">Irrigation System</label>
+                            <select id="irr-method">
+                                <option value="flood">Flood / Furrow Irrigation</option>
+                                <option value="sprinkler">Sprinkler System (~30% water saving)</option>
+                                <option value="drip">Drip Irrigation (~45% water saving)</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width:100%; margin-top:22px;" onclick="calculateSchedule()">
+                            💧 Generate Water &amp; NPK Plan
+                        </button>
+                    </div>
+
+                    <div class="result-panel">
+                        <h3>📋 Precision Schedule</h3>
+                        <div id="irr-result" class="result-box show" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.calculateSchedule = function() {
+            const cropName = document.getElementById("irr-crop").value;
+            const acres = Number(document.getElementById("irr-acres").value);
+            const stage = document.getElementById("irr-stage").value;
+            const soil = document.getElementById("irr-soil").value;
+            const method = document.getElementById("irr-method").value;
+            const crop = TERRA_DATA.crops[cropName];
+
+            if (!crop || !Number.isFinite(acres) || acres <= 0) {
+                alert("Please enter valid acreage (> 0).");
+                return;
+            }
+
+            // Water calculation: 1 acre-mm = 4046.86 liters
+            const baseMm = crop.waterLevel === "high" ? 55 : crop.waterLevel === "medium" ? 45 : 35;
+            const stageMult = stage === "flowering" ? 1.2 : stage === "maturity" ? 0.75 : stage === "basal" ? 0.85 : 1.0;
+            const methodEff = method === "drip" ? 0.55 : method === "sprinkler" ? 0.70 : 1.0;
+
+            const depthMm = baseMm * stageMult * methodEff;
+            const litersNeeded = Math.round(depthMm * 4046.86 * acres);
+            const floodLiters = Math.round(baseMm * stageMult * 4046.86 * acres);
+            const litersSaved = Math.max(0, floodLiters - litersNeeded);
+
+            let intervalDays = crop.waterLevel === "high" ? 6 : crop.waterLevel === "medium" ? 11 : 16;
+            if (soil === "sandy") intervalDays = Math.max(4, intervalDays - 3);
+            if (soil === "clay") intervalDays += 3;
+            if (method === "drip") intervalDays = Math.max(2, Math.round(intervalDays / 3));
+
+            // Fertilizer bag conversion (per acre NPK -> total kg -> 50 kg bags)
+            // DAP = 18% N, 46% P; Urea = 46% N; MOP = 60% K
+            const reqN = crop.npkPerAcre.n * acres;
+            const reqP = crop.npkPerAcre.p * acres;
+            const reqK = crop.npkPerAcre.k * acres;
+
+            const dapKg = reqP / 0.46;
+            const nFromDap = dapKg * 0.18;
+            const remN = Math.max(0, reqN - nFromDap);
+            const ureaKg = remN / 0.46;
+            const mopKg = reqK / 0.60;
+
+            const stageSplitNote = {
+                basal: "Apply 100% of DAP & MOP + 33% of Urea at sowing.",
+                vegetative: "Apply 33% of Urea as top-dressing after first irrigation.",
+                flowering: "Apply final 33% of Urea; ensure zero moisture stress during flowering!",
+                maturity: "Avoid heavy Nitrogen now; reduce irrigation frequency for uniform ripening."
+            }[stage];
+
+            showResult("irr-result", `
+                <h3>${crop.icon} ${cropName} Plan (${acres} Acre${acres > 1 ? "s" : ""})</h3>
+
+                <div class="mini-kpi-grid" style="margin-top:12px;">
+                    <div class="mini-kpi">
+                        <span>Water Per Cycle</span>
+                        <strong>${(litersNeeded / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })} kL</strong>
+                    </div>
+                    <div class="mini-kpi">
+                        <span>Irrigation Interval</span>
+                        <strong>Every ${intervalDays} Days</strong>
+                    </div>
+                    <div class="mini-kpi yellow">
+                        <span>Water Saved vs Flood</span>
+                        <strong>${(litersSaved / 1000).toLocaleString("en-IN", { maximumFractionDigits: 1 })} kL</strong>
+                    </div>
+                    <div class="mini-kpi yellow">
+                        <span>Application Depth</span>
+                        <strong>${depthMm.toFixed(1)} mm</strong>
+                    </div>
+                </div>
+
+                <h4 style="margin:18px 0 8px;">Full-Season Fertilizer Bag Estimator (50 kg Bags)</h4>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Fertilizer</th><th>Total Weight</th><th>50 kg Bags</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>DAP (18-46-0)</strong></td><td>${dapKg.toFixed(1)} kg</td><td><strong>${(dapKg / 50).toFixed(2)} bags</strong></td></tr>
+                            <tr><td><strong>Urea (46-0-0)</strong></td><td>${ureaKg.toFixed(1)} kg</td><td><strong>${(ureaKg / 50).toFixed(2)} bags</strong></td></tr>
+                            <tr><td><strong>MOP (0-0-60)</strong></td><td>${mopKg.toFixed(1)} kg</td><td><strong>${(mopKg / 50).toFixed(2)} bags</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background:white; padding:12px 14px; border-radius:10px; border:1px solid var(--border-light); margin-top:14px; font-size:13.5px;">
+                    <strong>📌 Stage Action (${stage.toUpperCase()}):</strong> ${stageSplitNote}
+                </div>
+            `);
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const qCrop = getQueryParam("crop");
+            if (qCrop) ensureCropMetadata(qCrop);
+            const sel = document.getElementById("irr-crop");
+            const crops = getAvailableCrops();
+            sel.innerHTML = crops.map(name => `<option value="${escapeHtml(name)}">${TERRA_DATA.crops[name]?.icon || "🌾"} ${escapeHtml(name)}</option>`).join("");
+            const st = getTerraState();
+            if (qCrop && crops.includes(qCrop)) sel.value = qCrop;
+            else if (st.selectedCrop && crops.includes(st.selectedCrop)) sel.value = st.selectedCrop;
+            calculateSchedule();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Crop Doctor &amp; Recommender — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/tractor-hills.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>AI Crop Doctor</span></div>
+                    <span class="tag-pill">🩺 AI Diagnostics &amp; Advisory</span>
+                    <h1>AI Crop Doctor &amp; Smart Recommender</h1>
+                    <p>Upload a leaf photo for visual inspection + diagnose field symptoms with organic &amp; chemical treatments, or rank the best crops for your soil.</p>
+                </div>
+                <a href="soil.html" class="btn-outline">🧪 Sync Soil Readings</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tabs">
+                    <button type="button" class="tab-btn active" id="tab-doctor-btn" onclick="switchDoctorTab('doctor')">🩺 Pest &amp; Disease Triage</button>
+                    <button type="button" class="tab-btn" id="tab-rec-btn" onclick="switchDoctorTab('recommender')">🤖 AI Crop Recommender</button>
+                </div>
+
+                <!-- MODULE 1: SYMPTOM TRIAGE -->
+                <div id="panel-doctor" class="tool-layout">
+                    <div class="tool-card">
+                        <h2>Describe Crop Symptoms</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Optionally attach a leaf photo for side-by-side field inspection.</p>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="doc-crop">Affected Crop</label>
+                                <select id="doc-crop">
+                                    <option value="Wheat">🌾 Wheat</option>
+                                    <option value="Rice">🍚 Rice</option>
+                                    <option value="Maize">🌽 Maize</option>
+                                    <option value="Mustard">🌻 Mustard</option>
+                                    <option value="Cotton">☁️ Cotton</option>
+                                    <option value="Sugarcane">🎋 Sugarcane</option>
+                                    <option value="Soybean">🫘 Soybean</option>
+                                    <option value="Potato">🥔 Potato</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="doc-symptom">Primary Visual Symptom</label>
+                                <select id="doc-symptom">
+                                    <option value="yellow_leaves">Yellowing / Pale Leaves</option>
+                                    <option value="rust_spots">Orange Rust / Brown Leaf Spots</option>
+                                    <option value="white_powder">White Powdery Coating</option>
+                                    <option value="chewed_holes">Holes / Chewed Leaves &amp; Pods</option>
+                                    <option value="wilting">Sudden Wilting / Root Droop</option>
+                                    <option value="curled_stunted">Curled Leaves &amp; Stunted Growth</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="doc-notes">Custom Observation Notes / Weather / Stage (Optional)</label>
+                            <input type="text" id="doc-notes" placeholder="e.g. humid weather, yellow spots on lower leaves, flowering stage">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="leaf-upload">Upload Leaf / Plant Photo (Optional Preview)</label>
+                            <input type="file" id="leaf-upload" accept="image/*" style="padding:10px;">
+                        </div>
+
+                        <div id="leaf-preview-wrap" style="display:none; margin-top:12px; text-align:center; background:var(--bg-mint-soft); padding:10px; border-radius:12px; border:1px dashed var(--green-primary);">
+                            <img id="leaf-preview-img" src="" alt="Uploaded crop leaf preview" style="max-height:170px; border-radius:8px; object-fit:contain;">
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width:100%; margin-top:20px;" onclick="diagnoseCrop()">
+                            🩺 Run AI Symptom Triage
+                        </button>
+                    </div>
+
+                    <div class="result-panel">
+                        <h3>📋 Diagnosis &amp; Treatment Plan</h3>
+                        <p id="doc-placeholder" style="font-size:13.5px; color:var(--text-muted);">Select crop and symptom to generate organic + chemical intervention steps.</p>
+                        <div id="doctor-result" class="result-box" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+
+                <!-- MODULE 2: AI CROP RECOMMENDER -->
+                <div id="panel-recommender" class="tool-layout" style="display:none;">
+                    <div class="tool-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <h2 style="margin:0;">Soil &amp; Water Profile</h2>
+                            <span id="soil-sync-tag" style="font-size:12px; color:var(--green-primary); font-weight:700;"></span>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="rec-ph">Soil pH</label>
+                                <input type="number" id="rec-ph" value="6.6" min="0" max="14" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="rec-season">Target Season</label>
+                                <select id="rec-season">
+                                    <option value="All">Any Season</option>
+                                    <option value="Rabi">Rabi (Winter)</option>
+                                    <option value="Kharif">Kharif (Monsoon)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="rec-water">Water Availability</label>
+                                <select id="rec-water">
+                                    <option value="medium">Moderate (Canal / Borewell)</option>
+                                    <option value="high">High (Abundant Irrigation)</option>
+                                    <option value="low">Low (Rainfed / Limited)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rec-n">Nitrogen (mg/kg)</label>
+                                <input type="number" id="rec-n" value="140" min="0">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-yellow" style="width:100%; margin-top:20px;" onclick="recommendCrops()">
+                            🤖 Rank Best Crops For My Land
+                        </button>
+                    </div>
+
+                    <div class="result-panel">
+                        <h3>🏆 Top Recommended Crops</h3>
+                        <div id="rec-result" class="result-box show" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.switchDoctorTab = function(tab) {
+            document.getElementById("panel-doctor").style.display = tab === "doctor" ? "grid" : "none";
+            document.getElementById("panel-recommender").style.display = tab === "recommender" ? "grid" : "none";
+            document.getElementById("tab-doctor-btn").classList.toggle("active", tab === "doctor");
+            document.getElementById("tab-rec-btn").classList.toggle("active", tab === "recommender");
+            if (tab === "recommender") recommendCrops();
+        };
+
+        document.getElementById("leaf-upload").addEventListener("change", (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById("leaf-preview-img").src = reader.result;
+                document.getElementById("leaf-preview-wrap").style.display = "block";
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function inferSymptomFromNotes(notesText, currentKey) {
+            const t = (notesText || "").toLowerCase();
+            if (!t.trim()) return currentKey;
+            if (t.includes("yellow") || t.includes("pale") || t.includes("nitrogen")) return "yellow_leaves";
+            if (t.includes("rust") || t.includes("spot") || t.includes("blight")) return "rust_spots";
+            if (t.includes("powder") || t.includes("white") || t.includes("mildew")) return "white_powder";
+            if (t.includes("hole") || t.includes("worm") || t.includes("larva") || t.includes("chew")) return "chewed_holes";
+            if (t.includes("wilt") || t.includes("droop") || t.includes("root")) return "wilting";
+            if (t.includes("curl") || t.includes("stunt") || t.includes("aphid") || t.includes("whitefly")) return "curled_stunted";
+            return currentKey;
+        }
+
+        window.diagnoseCrop = function() {
+            const crop = document.getElementById("doc-crop").value;
+            const notes = (document.getElementById("doc-notes")?.value || "").trim();
+            const symKey = inferSymptomFromNotes(notes, document.getElementById("doc-symptom").value);
+            const d = TERRA_DATA.symptoms[symKey] || TERRA_DATA.symptoms.yellow_leaves;
+            const cropInfo = TERRA_DATA.crops[crop] || ensureCropMetadata(crop);
+            if (!d) return;
+
+            document.getElementById("doc-placeholder").style.display = "none";
+            showResult("doctor-result", `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                    <span class="tag-pill">${cropInfo?.icon || "🌿"} ${escapeHtml(crop)} • Match Confidence ${d.confidence}</span>
+                    <span style="font-size:12px; font-weight:800; color:${d.severity === "Critical" || d.severity === "High" ? "#dc2626" : "#b45309"};">
+                        Severity: ${d.severity}
+                    </span>
+                </div>
+                <h2 style="margin-bottom:8px; font-size:21px;">${d.title}</h2>
+                ${notes ? `<p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">Observed notes: <strong>"${escapeHtml(notes)}"</strong></p>` : ""}
+                <p style="font-size:13.5px; color:var(--text-body); margin-bottom:14px;"><strong>Likely Cause:</strong> ${d.cause}</p>
+
+                <div style="background:white; padding:14px; border-radius:10px; border:1px solid var(--border-light); margin-bottom:10px;">
+                    <strong style="color:var(--green-primary);">🌿 Organic / Bio-Control:</strong>
+                    <p style="font-size:13.5px; margin-top:4px;">${d.organic}</p>
+                </div>
+
+                <div style="background:var(--bg-yellow-soft); padding:14px; border-radius:10px; border:1px solid var(--border-yellow); margin-bottom:10px;">
+                    <strong style="color:#854d0e;">⚗️ Targeted Chemical Option:</strong>
+                    <p style="font-size:13.5px; margin-top:4px;">${d.chemical}</p>
+                </div>
+
+                <div style="background:white; padding:14px; border-radius:10px; border:1px solid var(--border-light);">
+                    <strong>🛡️ Prevention Next Cycle:</strong>
+                    <p style="font-size:13.5px; margin-top:4px;">${d.prevention}</p>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <a href="weather.html" class="btn-outline" style="width:100%;">⛅ Check Spray Weather Window Before Applying</a>
+                </div>
+            `);
+        };
+
+        window.recommendCrops = function() {
+            const ph = Number(document.getElementById("rec-ph").value);
+            const season = document.getElementById("rec-season").value;
+            const water = document.getElementById("rec-water").value;
+            const n = Number(document.getElementById("rec-n").value);
+
+            const scored = Object.entries(TERRA_DATA.crops).map(([name, c]) => {
+                let score = 50;
+                // pH fit
+                if (ph >= c.phMin && ph <= c.phMax) score += 25;
+                else {
+                    const dist = Math.min(Math.abs(ph - c.phMin), Math.abs(ph - c.phMax));
+                    score += Math.max(0, 22 - dist * 14);
+                }
+                // Season fit
+                if (season === "All" || c.season.toLowerCase().includes(season.toLowerCase())) score += 15;
+                else score -= 18;
+                // Water fit
+                if (c.waterLevel === water) score += 10;
+                else if (water === "low" && c.waterLevel === "high") score -= 22;
+                // Nitrogen bonus for legumes in low-N soil
+                if (n < 100 && name === "Soybean") score += 8;
+
+                score = Math.max(15, Math.min(99, Math.round(score)));
+                return { name, c, score };
+            }).sort((a, b) => b.score - a.score);
+
+            const top3 = scored.slice(0, 3);
+            showResult("rec-result", top3.map((item, i) => `
+                <div style="background:white; padding:16px; border-radius:12px; border:1.5px solid ${i === 0 ? "var(--yellow-primary)" : "var(--border-light)"}; margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="margin:0;">#${i + 1} ${item.c.icon} ${item.name}</h3>
+                        <span class="tag-pill">${item.score}% Match</span>
+                    </div>
+                    <p style="font-size:13px; color:var(--text-body); margin:8px 0;">
+                        Season: <strong>${item.c.season}</strong> • Ideal pH: <strong>${item.c.phMin}–${item.c.phMax}</strong> • MSP: <strong>${formatINR(item.c.msp)}/qtl</strong>
+                    </p>
+                    <div class="meter-track"><div class="meter-fill ${i === 0 ? "yellow" : ""}" style="width:${item.score}%"></div></div>
+                    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                        <a href="profit.html?crop=${encodeURIComponent(item.name)}&price=${item.c.msp}" class="chip-btn">💰 Profit Calc</a>
+                        <a href="mandi.html?crop=${encodeURIComponent(item.name)}" class="chip-btn">📊 Live Mandi</a>
+                    </div>
+                </div>
+            `).join(""));
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const sel = document.getElementById("doc-crop");
+            const crops = getAvailableCrops();
+            sel.innerHTML = crops.map(name => `<option value="${escapeHtml(name)}">${TERRA_DATA.crops[name]?.icon || "🌾"} ${escapeHtml(name)}</option>`).join("");
+
+            const st = getTerraState();
+            if (st.selectedCrop && crops.includes(st.selectedCrop)) {
+                sel.value = st.selectedCrop;
+            }
+            const savedSoil = st.soil;
+            if (savedSoil) {
+                document.getElementById("rec-ph").value = savedSoil.ph;
+                document.getElementById("rec-n").value = savedSoil.n;
+                document.getElementById("soil-sync-tag").textContent = "✅ Synced from Soil Lab";
+            }
+            document.getElementById("doc-notes")?.addEventListener("input", diagnoseCrop);
+            diagnoseCrop();
+        });
+    </script>
+</body>
+</html>

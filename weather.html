@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Weather &amp; Spray Advisory — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/hero-sunrise.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Live Weather</span></div>
+                    <span class="tag-pill">⛅ All-India Weather &amp; Spray Intelligence</span>
+                    <h1>Live Weather &amp; Spray Window Advisor</h1>
+                    <p>Select any Indian State / UT or enter any city, tehsil, or town to inspect temperature, wind speed, and 7-day rain probability.</p>
+                </div>
+                <a href="irrigation.html" class="btn-yellow">💧 Plan Irrigation</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-layout">
+                    <div class="tool-card">
+                        <h2>Check Any State or City Forecast</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Live Open-Meteo geocoding with automatic regional fallback across all 28 States &amp; 8 UTs.</p>
+
+                        <div class="form-group">
+                            <label for="wx-state">Select State / UT (Optional)</label>
+                            <select id="wx-state"></select>
+                        </div>
+
+                        <div class="chip-row" id="wx-city-chips"></div>
+
+                        <div class="form-group">
+                            <label for="city">Any City / Town / Tehsil Name</label>
+                            <input type="text" id="city" list="wx-city-datalist" placeholder="Type any city in India (e.g. Phagwara, Guwahati, Leh, Kochi)">
+                            <datalist id="wx-city-datalist"></datalist>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width:100%; margin-top:20px;" onclick="getWeather()">
+                            ⛅ Fetch Weather &amp; Spray Advisory
+                        </button>
+
+                        <div id="spray-advisory-box" class="result-box" style="margin-top:20px;"></div>
+                    </div>
+
+                    <div class="result-panel">
+                        <h3>📊 Live Telemetry &amp; 7-Day Rain Outlook</h3>
+                        <p id="wx-placeholder" style="font-size:13.5px; color:var(--text-muted);">
+                            Select any state or enter any city name to inspect current field weather and 7-day precipitation odds.
+                        </p>
+                        <div id="weather-result" class="result-box" style="margin-top:12px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function refreshWeatherStateOptions() {
+            const stateSel = document.getElementById("wx-state");
+            const states = getAvailableStates();
+            stateSel.innerHTML = `<option value="All">All India (Any City)</option>` +
+                states.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+
+            const st = getTerraState();
+            if (st.selectedState && states.includes(st.selectedState)) {
+                stateSel.value = st.selectedState;
+            }
+            refreshWeatherCitySuggestions();
+        }
+
+        function refreshWeatherCitySuggestions() {
+            const stateVal = document.getElementById("wx-state").value || "All";
+            const cities = getCitiesForState(stateVal);
+            const dl = document.getElementById("wx-city-datalist");
+            dl.innerHTML = cities.map(c => `<option value="${escapeHtml(c)}">`).join("");
+
+            const chips = stateVal === "All"
+                ? ["Phagwara", "Ludhiana", "Indore", "Patna", "Guwahati", "Coimbatore", "Pune", "Srinagar"]
+                : cities.slice(0, 6);
+
+            document.getElementById("wx-city-chips").innerHTML = chips
+                .map(c => `<button type="button" class="chip-btn" onclick="quickCity('${escapeHtml(c)}')">${escapeHtml(c)}</button>`)
+                .join("");
+        }
+
+        window.quickCity = function (name) {
+            document.getElementById("city").value = name;
+            getWeather();
+        };
+
+        function renderWeatherUI(wx) {
+            document.getElementById("wx-placeholder").style.display = "none";
+
+            const sprayScore = (() => {
+                if (wx.rainChance >= 50 || wx.wind > 20) return { status: "AVOID SPRAYING", color: "#dc2626", bg: "#fef2f2", reason: "High rain wash-off risk or excessive wind drift (>20 km/h)." };
+                if (wx.rainChance >= 30 || wx.wind > 14 || wx.temp > 36) return { status: "USE CAUTION", color: "#b45309", bg: "#fffbeb", reason: "Moderate wind/heat. Spray only early morning (6–9 AM) with sticker." };
+                return { status: "OPTIMAL SPRAY WINDOW", color: "#15803d", bg: "#f0fdf4", reason: "Low wind & minimal rain risk — ideal for foliar spray & top-dressing." };
+            })();
+
+            showResult("spray-advisory-box", `
+                <div style="background:${sprayScore.bg}; padding:14px; border-radius:10px; border:1px solid ${sprayScore.color}44;">
+                    <strong style="color:${sprayScore.color}; font-size:14px;">🌬️ Field Spray Advisory: ${sprayScore.status}</strong>
+                    <p style="font-size:13px; margin-top:6px; color:var(--text-dark);">${sprayScore.reason}</p>
+                </div>
+                <p style="font-size:12.5px; color:var(--text-muted); margin-top:10px;">
+                    ${wx.isEstimated ? "🟡 Regional Climate Estimate (Offline/Fallback)" : "🟢 Live Open-Meteo Satellite Telemetry"} • Updated at ${escapeHtml(wx.updatedAt)}
+                </p>
+            `);
+
+            const daysHtml = wx.daily.time.map((date, idx) => {
+                const prob = wx.daily.precipitation_probability_max?.[idx] ?? 0;
+                const tMax = wx.daily.temperature_2m_max?.[idx] ?? "--";
+                const tMin = wx.daily.temperature_2m_min?.[idx] ?? "--";
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 12px; background:white; border:1px solid var(--border-light); border-radius:9px; font-size:13px;">
+                        <span><strong>${escapeHtml(date)}</strong></span>
+                        <span style="color:var(--text-muted);">${tMin}° / ${tMax}°C</span>
+                        <span style="font-weight:700; color:${prob >= 60 ? "#dc2626" : "var(--green-primary)"};">🌧️ ${prob}%</span>
+                    </div>
+                `;
+            }).join("");
+
+            showResult("weather-result", `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <h2 style="margin:0;">📍 ${escapeHtml(wx.city)}${wx.region ? ", " + escapeHtml(wx.region) : ""}</h2>
+                    <span class="tag-pill">${escapeHtml(wx.condition)}</span>
+                </div>
+
+                <div class="mini-kpi-grid">
+                    <div class="mini-kpi"><span>Temperature</span><strong>${wx.temp} °C</strong></div>
+                    <div class="mini-kpi"><span>Humidity</span><strong>${wx.humidity} %</strong></div>
+                    <div class="mini-kpi yellow"><span>Wind Speed</span><strong>${wx.wind} km/h</strong></div>
+                    <div class="mini-kpi yellow"><span>Rain Probability</span><strong>${wx.rainChance} %</strong></div>
+                </div>
+
+                ${wx.rainChance >= 70 ? `
+                    <div class="alert-card danger" style="margin-top:14px; padding:12px;">
+                        <span>🚨</span>
+                        <p style="font-size:13px; margin:0;"><strong>Heavy Rain Alert:</strong> High precipitation probability today. Hold irrigation and protect harvested produce.</p>
+                    </div>
+                ` : ""}
+
+                <h4 style="margin:18px 0 10px;">7-Day Forecast</h4>
+                <div style="display:grid; gap:8px;">${daysHtml}</div>
+            `);
+        }
+
+        window.getWeather = async function () {
+            const stateVal = document.getElementById("wx-state").value;
+            let city = document.getElementById("city").value.trim();
+            if (!city && stateVal !== "All") {
+                const stateCities = getCitiesForState(stateVal);
+                city = stateCities[0] || stateVal;
+                document.getElementById("city").value = city;
+            }
+            if (!city) {
+                city = "New Delhi";
+                document.getElementById("city").value = city;
+            }
+
+            const res = document.getElementById("weather-result");
+            res.classList.add("show");
+            res.style.display = "block";
+            res.innerHTML = "<p>⏳ Fetching weather intelligence...</p>";
+
+            const wx = await fetchLiveWeatherForCity(city, stateVal);
+            renderWeatherUI(wx);
+        };
+
+        document.getElementById("wx-state").addEventListener("change", () => {
+            refreshWeatherCitySuggestions();
+            const stateVal = document.getElementById("wx-state").value;
+            if (stateVal !== "All") {
+                const firstCity = getCitiesForState(stateVal)[0];
+                if (firstCity) {
+                    document.getElementById("city").value = firstCity;
+                    getWeather();
+                }
+            }
+        });
+
+        document.getElementById("city").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") getWeather();
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            refreshWeatherStateOptions();
+            const st = getTerraState();
+            if (st.weather) {
+                document.getElementById("city").value = st.weather.city || "";
+                renderWeatherUI(st.weather);
+            } else {
+                quickCity("New Delhi");
+            }
+        });
+    </script>
+</body>
+</html>

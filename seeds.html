@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seed Germination &amp; Rate Lab — TerraPulse</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header id="app-navbar"></header>
+
+    <main>
+        <section class="page-banner" style="background-image: url('images/hero-sunrise.jpg');">
+            <div class="page-banner-inner">
+                <div>
+                    <div class="breadcrumb"><a href="index.html">Home</a> / <span>Seed Lab</span></div>
+                    <span class="tag-pill">🌱 Seed Quality &amp; Sowing Rate</span>
+                    <h1>Seed Germination &amp; Rate Calculator</h1>
+                    <p>Verify seed lot viability before sowing and automatically adjust per-acre seed quantity to guarantee full field stand.</p>
+                </div>
+                <a href="crops.html" class="btn-outline">🌾 View Crop Varieties</a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="tool-layout">
+                    <!-- LEFT: GERMINATION TEST -->
+                    <div class="tool-card">
+                        <h2>1. Seed Germination Test</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Place 100 seeds on moist paper/rag-doll for 5–7 days and count sprouted seeds.</p>
+
+                        <div class="chip-row">
+                            <button type="button" class="chip-btn" onclick="fillSeedPreset(100, 92)">Grade A (92/100)</button>
+                            <button type="button" class="chip-btn" onclick="fillSeedPreset(100, 76)">Moderate (76/100)</button>
+                            <button type="button" class="chip-btn" onclick="fillSeedPreset(100, 58)">Low Lot (58/100)</button>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="total-seeds">Total Seeds Tested</label>
+                                <input type="number" id="total-seeds" placeholder="Example: 100" min="1" value="100">
+                            </div>
+                            <div class="form-group">
+                                <label for="germinated-seeds">Seeds Germinated</label>
+                                <input type="number" id="germinated-seeds" placeholder="Example: 88" min="0">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary" style="width:100%; margin-top:20px;" onclick="testSeeds()">
+                            🌱 Calculate Germination %
+                        </button>
+
+                        <div id="seed-result" class="result-box"></div>
+                    </div>
+
+                    <!-- RIGHT: ADJUSTED SEED RATE & BUDGET -->
+                    <div class="tool-card">
+                        <h2>2. Adjusted Seed Rate &amp; Budget</h2>
+                        <p style="font-size:13.5px; color:var(--text-muted);">Compensate automatically if germination is below standard (85%) and estimate seed cost.</p>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="rate-crop">Select Crop</label>
+                                <select id="rate-crop">
+                                    <option value="Wheat">🌾 Wheat</option>
+                                    <option value="Rice">🍚 Rice</option>
+                                    <option value="Maize">🌽 Maize</option>
+                                    <option value="Mustard">🌻 Mustard</option>
+                                    <option value="Cotton">☁️ Cotton</option>
+                                    <option value="Sugarcane">🎋 Sugarcane</option>
+                                    <option value="Soybean">🫘 Soybean</option>
+                                    <option value="Potato">🥔 Potato</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rate-acres">Land Area (Acres)</label>
+                                <input type="number" id="rate-acres" value="2" min="0.1" step="0.5">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rate-germ">Lot Germination (%) <span style="font-weight:500; color:var(--text-muted);">— auto-filled from Test 1</span></label>
+                            <input type="number" id="rate-germ" value="88" min="10" max="100">
+                        </div>
+
+                        <button type="button" class="btn-yellow" style="width:100%; margin-top:20px;" onclick="calculateSeedRate()">
+                            ⚖️ Calculate Exact Seed Needed
+                        </button>
+
+                        <div id="seed-rate-result" class="result-box"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.fillSeedPreset = function(total, germ) {
+            document.getElementById("total-seeds").value = total;
+            document.getElementById("germinated-seeds").value = germ;
+            testSeeds();
+        };
+
+        window.testSeeds = function() {
+            const totalRaw = document.getElementById("total-seeds").value;
+            const germRaw = document.getElementById("germinated-seeds").value;
+            const total = Number(totalRaw);
+            const germinated = Number(germRaw);
+
+            if (totalRaw === "" || germRaw === "" || !Number.isInteger(total) || !Number.isInteger(germinated) || total <= 0 || germinated < 0 || germinated > total) {
+                alert("Please enter valid whole numbers (germinated seeds cannot exceed total seeds).");
+                return;
+            }
+
+            const pct = (germinated / total) * 100;
+            document.getElementById("rate-germ").value = Math.round(pct);
+
+            let grade, badgeCls, advice;
+            if (pct >= 85) {
+                grade = "Certified Grade A — High Viability";
+                badgeCls = "";
+                advice = "Excellent germination! Proceed with standard recommended seed rate.";
+            } else if (pct >= 70) {
+                grade = "Grade B — Moderate Viability";
+                badgeCls = "yellow";
+                advice = "Usable, but increase your sowing seed rate proportionally using the calculator on the right.";
+            } else {
+                grade = "Sub-Standard — Low Viability";
+                badgeCls = "red";
+                advice = "Not recommended for commercial sowing. Source fresh certified seed or treat with fungicide before testing again.";
+            }
+
+            showResult("seed-result", `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <span style="font-size:12px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Germination Rate</span>
+                        <h2 style="font-size:34px; color:var(--green-primary); margin:0;">${pct.toFixed(1)}%</h2>
+                    </div>
+                    <span class="tag-pill">${grade}</span>
+                </div>
+                <div class="meter-row" style="margin-top:14px;">
+                    <div class="meter-track"><div class="meter-fill ${badgeCls}" style="width:${pct.toFixed(1)}%"></div></div>
+                </div>
+                <p style="font-size:13.5px; margin-top:10px;"><strong>Recommendation:</strong> ${advice}</p>
+            `);
+
+            calculateSeedRate();
+        };
+
+        window.calculateSeedRate = function() {
+            const cropName = document.getElementById("rate-crop").value;
+            const acres = Number(document.getElementById("rate-acres").value);
+            const germ = Number(document.getElementById("rate-germ").value);
+            const crop = TERRA_DATA.crops[cropName];
+
+            if (!crop || !Number.isFinite(acres) || acres <= 0 || !Number.isFinite(germ) || germ < 10 || germ > 100) {
+                alert("Enter valid acreage (>0) and germination percentage (10–100%).");
+                return;
+            }
+
+            // Standard reference germination is 85%
+            const baseKg = crop.seedRateKgPerAcre * acres;
+            const adjustmentFactor = germ < 85 ? (85 / germ) : 1;
+            const adjustedKg = baseKg * adjustmentFactor;
+            const estCost = adjustedKg * crop.seedCostPerKg;
+
+            showResult("seed-rate-result", `
+                <h3>${crop.icon} ${cropName} Seed Requirement (${acres} Acre${acres > 1 ? "s" : ""})</h3>
+                <div class="mini-kpi-grid" style="margin-top:12px;">
+                    <div class="mini-kpi">
+                        <span>Standard Rate (85%+ Germ)</span>
+                        <strong>${baseKg.toFixed(1)} kg</strong>
+                    </div>
+                    <div class="mini-kpi yellow">
+                        <span>Adjusted Seed Needed</span>
+                        <strong>${adjustedKg.toFixed(1)} kg</strong>
+                    </div>
+                </div>
+                <p style="margin-top:12px; font-size:14px;">
+                    <strong>Estimated Seed Cost:</strong> ${formatINR(estCost)} (approx. ${formatINR(crop.seedCostPerKg)}/kg)
+                </p>
+                <p style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">
+                    ${germ < 85 ? `Increased by ${((adjustmentFactor - 1) * 100).toFixed(0)}% to compensate for ${germ}% germination.` : "No extra seed compensation needed."}
+                </p>
+            `);
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const sel = document.getElementById("rate-crop");
+            const crops = getAvailableCrops();
+            sel.innerHTML = crops.map(name => `<option value="${escapeHtml(name)}">${TERRA_DATA.crops[name]?.icon || "🌾"} ${escapeHtml(name)}</option>`).join("");
+            const st = getTerraState();
+            if (st.selectedCrop && crops.includes(st.selectedCrop)) sel.value = st.selectedCrop;
+            calculateSeedRate();
+        });
+    </script>
+</body>
+</html>

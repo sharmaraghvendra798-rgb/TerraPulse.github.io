@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraPulse — Precision Agriculture &amp; Smart Farming Suite</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header id="app-navbar"></header>
+
+    <main>
+        <!-- HERO SECTION WITH SUNRISE PADDY BACKGROUND -->
+        <section class="hero" style="background-image: url('images/hero-sunrise.jpg');">
+            <div class="hero-inner">
+                <div class="hero-content">
+                    <span class="tag-pill">☀️ Smart Agri-Intelligence Platform</span>
+                    <h1>
+                        Grow <span class="highlight-green">Smarter.</span><br>
+                        Earn <span class="highlight-yellow">Higher.</span>
+                    </h1>
+                    <p>
+                        Your unified digital command center for live mandi market prices,
+                        soil NPK diagnostics, AI pest triage, weather spray windows, and
+                        crop profitability planning.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="mandi.html" class="btn-primary">📊 Open Mandi Finder</a>
+                        <a href="profit.html" class="btn-yellow">💰 Profit Calculator</a>
+                        <a href="crop-doctor.html" class="btn-outline">🩺 AI Crop Doctor</a>
+                    </div>
+                </div>
+
+                <!-- LIVE TELEMETRY MINI-PANEL -->
+                <div class="hero-glass-card">
+                    <h3>
+                        <span>📡 Live Field Pulse</span>
+                        <span id="hero-city-badge" style="font-size:12px; background:var(--bg-yellow-soft); border:1px solid var(--border-yellow); padding:3px 10px; border-radius:999px; color:#854d0e;">Not synced</span>
+                    </h3>
+
+                    <div class="mini-kpi-grid">
+                        <div class="mini-kpi">
+                            <span>🌡️ Temperature</span>
+                            <strong id="kpi-temp">-- °C</strong>
+                        </div>
+                        <div class="mini-kpi">
+                            <span>💧 Humidity</span>
+                            <strong id="kpi-humidity">-- %</strong>
+                        </div>
+                        <div class="mini-kpi yellow">
+                            <span>🌧️ Rain Chance</span>
+                            <strong id="kpi-rain">-- %</strong>
+                        </div>
+                        <div class="mini-kpi yellow">
+                            <span>🌬️ Spray Status</span>
+                            <strong id="kpi-spray" style="font-size:15px;">Check City</strong>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+                        <select id="quick-state-select" aria-label="Select State"
+                            style="flex:1; min-width:135px; padding:10px 10px; border:1.5px solid var(--border-light); border-radius:10px; font-size:13px; background:white; outline:none;"></select>
+                        <input type="text" id="quick-city-input" list="quick-city-datalist" placeholder="Any city/town (e.g. Phagwara, Patna)"
+                            style="flex:1.4; min-width:155px; padding:10px 12px; border:1.5px solid var(--border-light); border-radius:10px; font-size:13.5px; outline:none;">
+                        <datalist id="quick-city-datalist"></datalist>
+                        <button type="button" id="quick-weather-btn" class="btn-primary" style="padding:10px 16px; font-size:13.5px;">
+                            Sync
+                        </button>
+                    </div>
+                    <p id="quick-weather-msg" style="font-size:12px; color:var(--text-muted); margin-top:8px; margin-bottom:0;">
+                        Sync once — updates Weather, Spray Window &amp; Alerts across all pages.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ALL 9 TOOLS LAUNCHER -->
+        <section class="section white-bg" id="tools-hub">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">Modular Multi-Page Workspace</span>
+                    <h2>Launch Any Smart Farming Tool</h2>
+                    <p>Every tool opens on its own focused page with interactive analytics, saved farm state, and actionable recommendations.</p>
+                </div>
+
+                <div class="tools-hub-grid">
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">📊</div>
+                                <span class="hub-badge">Live API</span>
+                            </div>
+                            <h3>AI Mandi Price Finder</h3>
+                            <p>Compare live Agmarknet wholesale prices across Indian mandis, check MSP benchmarks, and send top prices straight to Profit Calc.</p>
+                        </div>
+                        <a href="mandi.html" class="hub-link"><span>Open Mandi Finder</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">💰</div>
+                                <span class="hub-badge">Financials</span>
+                            </div>
+                            <h3>Crop Profit &amp; ROI Calculator</h3>
+                            <p>Calculate net profit, ROI %, break-even selling price, and itemized input costs with side-by-side crop comparison ledger.</p>
+                        </div>
+                        <a href="profit.html" class="hub-link"><span>Open Profit Calc</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">⛅</div>
+                                <span class="hub-badge">7-Day Live</span>
+                            </div>
+                            <h3>Weather &amp; Spray Advisory</h3>
+                            <p>Real-time city weather via Open-Meteo with 7-day rain probability, frost alerts, and optimal pesticide spray window scoring.</p>
+                        </div>
+                        <a href="weather.html" class="hub-link"><span>Open Weather</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">🧪</div>
+                                <span class="hub-badge">Soil Health</span>
+                            </div>
+                            <h3>Smart Soil &amp; NPK Lab</h3>
+                            <p>Analyze soil pH and N-P-K sensor readings to generate a 0–100 Soil Health Score, corrective fixes, and best-matched crops.</p>
+                        </div>
+                        <a href="soil.html" class="hub-link"><span>Open Soil Lab</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">🌾</div>
+                                <span class="hub-badge">8+ Crops</span>
+                            </div>
+                            <h3>Crop Encyclopedia &amp; Guide</h3>
+                            <p>Explore growing seasons, irrigation schedules, soil pH targets, top high-yield varieties, and pest watchlists for 8 major crops.</p>
+                        </div>
+                        <a href="crops.html" class="hub-link"><span>Open Crop Guide</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">🌱</div>
+                                <span class="hub-badge">Seed Lab</span>
+                            </div>
+                            <h3>Seed Germination &amp; Rate Lab</h3>
+                            <p>Test seed lot germination percentage and automatically compute adjusted kg/acre sowing rates and seed budget.</p>
+                        </div>
+                        <a href="seeds.html" class="hub-link"><span>Open Seed Lab</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">🩺</div>
+                                <span class="hub-badge new">★ AI Triage</span>
+                            </div>
+                            <h3>AI Crop Doctor &amp; Recommender</h3>
+                            <p>Diagnose leaf symptoms with photo preview + organic &amp; chemical remedies, and get AI crop rankings from your soil profile.</p>
+                        </div>
+                        <a href="crop-doctor.html" class="hub-link"><span>Open Crop Doctor</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">💧</div>
+                                <span class="hub-badge new">★ Precision</span>
+                            </div>
+                            <h3>Irrigation &amp; NPK Scheduler</h3>
+                            <p>Calculate exact water volume in liters, drip vs flood savings, and stage-wise Urea, DAP &amp; MOP bag counts for your acreage.</p>
+                        </div>
+                        <a href="irrigation.html" class="hub-link"><span>Open Scheduler</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">🏛️</div>
+                                <span class="hub-badge new">★ Subsidies</span>
+                            </div>
+                            <h3>Govt Schemes, MSP &amp; KCC Hub</h3>
+                            <p>Estimate PMFBY crop insurance premiums, KCC 4% interest savings, and check 2025–26 MSP rates &amp; farmer welfare schemes.</p>
+                        </div>
+                        <a href="schemes.html" class="hub-link"><span>Open Schemes Hub</span><span>→</span></a>
+                    </div>
+
+                    <div class="hub-card">
+                        <div>
+                            <div class="hub-card-top">
+                                <div class="hub-icon">🌉</div>
+                                <span class="hub-badge new">★ Chaos to Action</span>
+                            </div>
+                            <h3>Gemini Life Bridge</h3>
+                            <p>Paste messy field notes, CSV/JSON snippets, voice transcripts, or photos to extract verified checklists &amp; launch the right tool.</p>
+                        </div>
+                        <a href="life-bridge.html" class="hub-link"><span>Open Life Bridge</span><span>→</span></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLATFORM IMPACT & 4-STEP SMART WORKFLOW -->
+        <section class="section mint-bg">
+            <div class="container">
+                <div class="section-heading">
+                    <span class="eyebrow">Why TerraPulse Wins</span>
+                    <h2>End-to-End Precision Farming Pipeline</h2>
+                    <p>Built to take a farmer from pre-sowing land testing all the way to peak-price mandi selling and subsidy optimization.</p>
+                </div>
+
+                <div class="dashboard-grid" style="margin-bottom:32px;">
+                    <div class="stat-card">
+                        <div class="stat-icon">🧭</div>
+                        <h3>9 Pages</h3>
+                        <p>Dedicated Tool Workspaces</p>
+                    </div>
+                    <div class="stat-card yellow-accent">
+                        <div class="stat-icon">🌾</div>
+                        <h3>8+ Crops</h3>
+                        <p>Full NPK, MSP &amp; Pest Data</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⛅</div>
+                        <h3>7-Day</h3>
+                        <p>Live Weather &amp; Spray Sync</p>
+                    </div>
+                    <div class="stat-card yellow-accent">
+                        <div class="stat-icon">🏛️</div>
+                        <h3>100%</h3>
+                        <p>MSP, PMFBY &amp; KCC Ready</p>
+                    </div>
+                </div>
+
+                <div class="feature-grid-4">
+                    <div class="crop-card">
+                        <div>
+                            <span class="crop-season-tag">Step 01</span>
+                            <h3 style="margin-bottom:8px;">Test Soil &amp; Seeds</h3>
+                            <p style="font-size:13.5px; color:var(--text-body);">Measure soil pH &amp; NPK in <strong>Soil Lab</strong> and verify ≥85% lot germination in <strong>Seed Lab</strong>.</p>
+                        </div>
+                        <a href="soil.html" class="hub-link" style="margin-top:16px;"><span>Start Soil Check</span><span>→</span></a>
+                    </div>
+                    <div class="crop-card">
+                        <div>
+                            <span class="crop-season-tag">Step 02</span>
+                            <h3 style="margin-bottom:8px;">Pick Winning Crops</h3>
+                            <p style="font-size:13.5px; color:var(--text-body);">Auto-load your soil readings in <strong>AI Crop Doctor</strong> to rank the highest-fit seasonal crops.</p>
+                        </div>
+                        <a href="crop-doctor.html" class="hub-link" style="margin-top:16px;"><span>Run Recommender</span><span>→</span></a>
+                    </div>
+                    <div class="crop-card">
+                        <div>
+                            <span class="crop-season-tag">Step 03</span>
+                            <h3 style="margin-bottom:8px;">Schedule Field Care</h3>
+                            <p style="font-size:13.5px; color:var(--text-body);">Time foliar spraying via <strong>Weather Advisor</strong> and calculate Urea/DAP bags in <strong>Irrigation Plan</strong>.</p>
+                        </div>
+                        <a href="irrigation.html" class="hub-link" style="margin-top:16px;"><span>Plan Water &amp; NPK</span><span>→</span></a>
+                    </div>
+                    <div class="crop-card">
+                        <div>
+                            <span class="crop-season-tag">Step 04</span>
+                            <h3 style="margin-bottom:8px;">Maximize Profit</h3>
+                            <p style="font-size:13.5px; color:var(--text-body);">Find the highest paying mandi in <strong>Mandi Finder</strong> and verify net ROI in <strong>Profit Calculator</strong>.</p>
+                        </div>
+                        <a href="mandi.html" class="hub-link" style="margin-top:16px;"><span>Check Mandi Rates</span><span>→</span></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MISTY PADDY FEATURE BAND: ALERTS & FARM TASK PLANNER -->
+        <section class="photo-feature-band" style="background-image: url('images/misty-paddy.jpg');">
+            <div class="container">
+                <div class="section-heading" style="margin-bottom:32px;">
+                    <span class="eyebrow">Real-Time Operations</span>
+                    <h2>Field Alerts &amp; Daily Task Tracker</h2>
+                    <p>Monitor critical advisories and track your daily farm checklist right from the command center.</p>
+                </div>
+
+                <div class="alert-grid" id="home-alerts-grid" style="margin-bottom:28px;">
+                    <div class="alert-card" id="dynamic-weather-alert">
+                        <span style="font-size:26px;">🌦️</span>
+                        <div>
+                            <h4 style="margin-bottom:4px;">Weather Spray Watch</h4>
+                            <p style="font-size:13px; color:var(--text-body);">Sync your city above to check wind speed and rain risk before foliar spraying.</p>
+                        </div>
+                    </div>
+                    <div class="alert-card good">
+                        <span style="font-size:26px;">📈</span>
+                        <div>
+                            <h4 style="margin-bottom:4px;">Mandi Price Arbitrage</h4>
+                            <p style="font-size:13px; color:var(--text-body);">Compare prices across neighboring states on the Mandi Finder before booking transport.</p>
+                        </div>
+                    </div>
+                    <div class="alert-card">
+                        <span style="font-size:26px;">🛡️</span>
+                        <div>
+                            <h4 style="margin-bottom:4px;">Seed &amp; Soil Readiness</h4>
+                            <p style="font-size:13px; color:var(--text-body);">Run a quick germination check (&ge;85%) and soil NPK test prior to basal fertilizer application.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INTERACTIVE FARM TASK CHECKLIST -->
+                <div class="tool-card" style="max-width:760px; margin:0 auto;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <h3 style="margin-bottom:2px;">📝 My Farm Action Checklist</h3>
+                            <p style="font-size:13px; color:var(--text-muted);">Saved automatically in your browser for your next field visit.</p>
+                        </div>
+                        <span id="task-progress-pill" class="tag-pill">0 / 0 Done</span>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-top:16px;">
+                        <input type="text" id="new-task-input" placeholder="Add farm task (e.g. Top dress Urea on Wheat Plot B)"
+                            style="flex:1; padding:12px 14px; border:1.5px solid var(--border-light); border-radius:10px; font-size:14px; outline:none;">
+                        <button type="button" id="add-task-btn" class="btn-primary" style="padding:12px 20px;">+ Add</button>
+                    </div>
+
+                    <ul id="farm-task-list" style="list-style:none; margin-top:16px; display:grid; gap:10px;"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRACTOR HILLS BANNER: CROSS-TOOL PIPELINE -->
+        <section class="photo-feature-band" style="background-image: url('images/tractor-hills.jpg');">
+            <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px;">
+                <div style="max-width:650px;">
+                    <span class="tag-pill">🚀 Connected Farm Workflow</span>
+                    <h2 style="font-size:clamp(26px, 3.5vw, 36px); margin:14px 0 10px; font-weight:800;">
+                        From Soil Test to Mandi Profit in One Flow
+                    </h2>
+                    <p style="color:var(--text-body); font-size:15.5px;">
+                        Test your soil in <strong>Soil Lab</strong> &rarr; auto-load readings in <strong>AI Crop Doctor</strong> to pick the highest-match crop &rarr; find the peak market rate in <strong>Mandi Finder</strong> &rarr; lock in your margin in <strong>Profit Calculator</strong>.
+                    </p>
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a href="soil.html" class="btn-primary">Start With Soil Lab</a>
+                    <a href="schemes.html" class="btn-yellow">Explore Subsidies</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- COPYRIGHT NOTICE ON MAIN PAGE -->
+        <div class="home-copyright-bar">
+            © 2026 TerraPulse — Precision Agriculture &amp; Smart Farming Suite. All rights reserved.
+        </div>
+    </main>
+
+    <footer id="app-footer"></footer>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function updateHeroTelemetry(wx) {
+            if (!wx) return;
+            document.getElementById("kpi-temp").textContent = wx.temp + " °C";
+            document.getElementById("kpi-humidity").textContent = wx.humidity + " %";
+            document.getElementById("kpi-rain").textContent = wx.rainChance + " %";
+
+            const sprayOk = wx.wind <= 15 && wx.rainChance < 30;
+            const sprayEl = document.getElementById("kpi-spray");
+            sprayEl.textContent = sprayOk ? "✅ Ideal" : "⚠️ Caution";
+            sprayEl.style.color = sprayOk ? "var(--green-primary)" : "#b45309";
+
+            const badge = document.getElementById("hero-city-badge");
+            badge.textContent = `📍 ${wx.city} (${wx.updatedAt})`;
+
+            const alertCard = document.getElementById("dynamic-weather-alert");
+            if (wx.rainChance >= 60) {
+                alertCard.className = "alert-card danger";
+                alertCard.innerHTML = `
+                    <span style="font-size:26px;">🚨</span>
+                    <div>
+                        <h4 style="margin-bottom:4px; color:#991b1b;">High Rain Risk in ${wx.city}</h4>
+                        <p style="font-size:13px; color:#7f1d1d;">${wx.rainChance}% rain probability today. Postpone pesticide spraying and safeguard harvested grain.</p>
+                    </div>`;
+            } else {
+                alertCard.className = "alert-card good";
+                alertCard.innerHTML = `
+                    <span style="font-size:26px;">☀️</span>
+                    <div>
+                        <h4 style="margin-bottom:4px;">${wx.city}: ${wx.condition}</h4>
+                        <p style="font-size:13px; color:var(--text-body);">Wind ${wx.wind} km/h, Rain ${wx.rainChance}%. ${sprayOk ? "Good conditions for field spraying." : "Monitor wind drift before spraying."}</p>
+                    </div>`;
+            }
+        }
+
+        function populateQuickRegionControls() {
+            const stSel = document.getElementById("quick-state-select");
+            const dl = document.getElementById("quick-city-datalist");
+            if (!stSel || !dl) return;
+            const states = getAvailableStates();
+            stSel.innerHTML = `<option value="All">All India</option>` +
+                states.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+            const savedState = getTerraState().selectedState;
+            if (savedState && states.includes(savedState)) stSel.value = savedState;
+
+            const updateCities = () => {
+                const cities = getCitiesForState(stSel.value);
+                dl.innerHTML = cities.map(c => `<option value="${escapeHtml(c)}">`).join("");
+            };
+            stSel.addEventListener("change", () => {
+                updateCities();
+                const first = getCitiesForState(stSel.value)[0];
+                if (first && stSel.value !== "All") {
+                    document.getElementById("quick-city-input").value = first;
+                    handleQuickWeather();
+                }
+            });
+            updateCities();
+        }
+
+        async function handleQuickWeather() {
+            const stateVal = document.getElementById("quick-state-select")?.value || "All";
+            let city = document.getElementById("quick-city-input").value.trim();
+            const msg = document.getElementById("quick-weather-msg");
+            if (!city && stateVal !== "All") {
+                city = getCitiesForState(stateVal)[0] || stateVal;
+                document.getElementById("quick-city-input").value = city;
+            }
+            if (!city) {
+                msg.textContent = "Please select a state or enter a city name first.";
+                return;
+            }
+            msg.textContent = "Syncing weather & regional pulse...";
+            const wx = await fetchLiveWeatherForCity(city, stateVal);
+            updateHeroTelemetry(wx);
+            msg.textContent = `${wx.isEstimated ? "Estimated" : "Live"} sync for ${wx.city}${wx.region ? ", " + wx.region : ""}.`;
+        }
+
+        // Farm Checklist Logic
+        const DEFAULT_TASKS = [
+            { id: 1, text: "Check seed germination percentage before Rabi/Kharif sowing", done: false },
+            { id: 2, text: "Compare Wheat & Mustard rates in nearest Mandi", done: true },
+            { id: 3, text: "Verify soil pH & N-P-K balance in Soil Lab", done: false }
+        ];
+
+        function loadTasks() {
+            const state = getTerraState();
+            return Array.isArray(state.tasks) && state.tasks.length ? state.tasks : DEFAULT_TASKS;
+        }
+
+        function renderTasks() {
+            const tasks = loadTasks();
+            const list = document.getElementById("farm-task-list");
+            const pill = document.getElementById("task-progress-pill");
+            const doneCount = tasks.filter(t => t.done).length;
+            pill.textContent = `${doneCount} / ${tasks.length} Done`;
+
+            list.innerHTML = tasks.map(t => `
+                <li style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:${t.done ? "var(--bg-mint-soft)" : "#fbfefb"}; border:1px solid var(--border-light); border-radius:10px;">
+                    <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; font-size:14px; font-weight:600; text-decoration:${t.done ? "line-through" : "none"}; color:${t.done ? "var(--text-muted)" : "var(--text-dark)"};">
+                        <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTask(${t.id})" style="width:18px; height:18px; accent-color:var(--green-primary);">
+                        <span>${t.text.replace(/</g, "&lt;")}</span>
+                    </label>
+                    <button type="button" onclick="deleteTask(${t.id})" style="background:transparent; border:none; color:#ef4444; font-weight:800; font-size:15px; padding:4px 8px;" title="Remove">✕</button>
+                </li>
+            `).join("");
+        }
+
+        window.toggleTask = function(id) {
+            const tasks = loadTasks().map(t => t.id === id ? { ...t, done: !t.done } : t);
+            saveTerraState({ tasks });
+            renderTasks();
+        };
+
+        window.deleteTask = function(id) {
+            const tasks = loadTasks().filter(t => t.id !== id);
+            saveTerraState({ tasks });
+            renderTasks();
+        };
+
+        document.getElementById("add-task-btn").addEventListener("click", () => {
+            const input = document.getElementById("new-task-input");
+            const val = input.value.trim();
+            if (!val) return;
+            const tasks = loadTasks();
+            tasks.unshift({ id: Date.now(), text: val, done: false });
+            saveTerraState({ tasks });
+            input.value = "";
+            renderTasks();
+        });
+
+        document.getElementById("quick-weather-btn").addEventListener("click", handleQuickWeather);
+        document.getElementById("quick-city-input").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") handleQuickWeather();
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            populateQuickRegionControls();
+            const state = getTerraState();
+            if (state.weather) updateHeroTelemetry(state.weather);
+            renderTasks();
+        });
+    </script>
+</body>
+</html>
